@@ -1,0 +1,79 @@
+{% extends 'layout/base.html' %}
+{% block title %}Trang chủ | Mầm Xanh{% endblock %}
+{% block content %}
+<section class="welcome-banner">
+    <div class="welcome-copy">
+        <span class="eyebrow">KHÔNG GIAN QUẢN LÍ NHÀ TRẺ</span>
+        <h1>
+            Chào mừng đến với<br>
+            <span>Mầm Xanh</span> <span class="wave">🌱</span>
+        </h1>
+        <p>
+            Mọi thông tin của bé, lớp học và hoạt động hằng ngày
+            được quản lí thuận tiện tại một nơi.
+        </p>
+        {% if not current_user.is_authenticated %}
+            <a class="btn btn-white" href="{{ url_for('login_view') }}">
+                Đăng nhập để bắt đầu <span>→</span>
+            </a>
+        {% else %}
+            <div class="signed-in-note">
+                Bạn đang đăng nhập với vai trò
+                {{ current_user.role.value == 1 and 'Quản trị viên' or 'Giáo viên' }}.
+            </div>
+        {% endif %}
+    </div>
+    <div class="welcome-art" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="cloud cloud-one"></div>
+        <div class="cloud cloud-two"></div>
+        <div class="hill hill-back"></div>
+        <div class="hill hill-front"></div>
+        <div class="plant">🌼</div>
+        <div class="little-house">🏡</div>
+    </div>
+</section>
+<section class="section-heading">
+    <div>
+        <span class="eyebrow">BẢNG ĐIỀU KHIỂN</span>
+        <h2>Các chức năng chính</h2>
+        <p>Chọn một mục bên dưới để bắt đầu làm việc.</p>
+    </div>
+    <span class="section-pill">
+        {{ features|length }} nhóm chức năng
+    </span>
+</section>
+<section class="feature-grid">
+    {% for feature in features %}
+    <a class="feature-card"
+       href="{{ url_for('feature', slug=feature.slug) }}">
+        <div class="card-top">
+            <span class="feature-icon icon-{{ feature.color }}">
+                {{ feature.icon }}
+            </span>
+            <span class="card-arrow">↗</span>
+        </div>
+        <h3>{{ feature.title }}</h3>
+        <p>{{ feature.description }}</p>
+        <div class="tag-list">
+            {% for item in feature['items'] %}
+                <span class="tag">{{ item }}</span>
+            {% endfor %}
+        </div>
+        <div class="card-link">
+            Mở chức năng <span>→</span>
+        </div>
+    </a>
+    {% endfor %}
+</section>
+<section class="helper-strip">
+    <span class="helper-icon">💡</span>
+    <div>
+        <strong>Mẹo nhỏ</strong>
+        <p>
+            Đăng nhập để truy cập các phân hệ quản lí.
+            Những chức năng chi tiết sẽ được phát triển dần.
+        </p>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'layout/base.html' %}
+{% block title %}Đăng ký | Mầm Xanh{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+    <section class="auth-card">
+        <div class="auth-symbol">🌷</div>
+        <span class="eyebrow">TẠO TÀI KHOẢN MỚI</span>
+        <h1>Đăng ký</h1>
+        <p class="auth-subtitle">
+            Tạo tài khoản để sử dụng hệ thống Mầm Xanh.
+        </p>
+        <form method="post"
+              action="{{ url_for('register_process') }}"
+              class="auth-form">
+            <label for="full_name">Họ và tên</label>
+            <input id="full_name"
+                   name="full_name"
+                   type="text"
+                   placeholder="Nhập họ tên"
+                   required>
+            <label for="username">Tên đăng nhập</label>
+            <input id="username"
+                   name="username"
+                   type="text"
+                   placeholder="Tạo tên đăng nhập"
+                   required>
+            <label for="password">Mật khẩu</label>
+            <input id="password"
+                   name="password"
+                   type="password"
+                   placeholder="Ít nhất 6 ký tự"
+                   minlength="6"
+                   required>
+            <label for="confirm_password">Nhập lại mật khẩu</label>
+            <input id="confirm_password"
+                   name="confirm_password"
+                   type="password"
+                   placeholder="Nhập lại mật khẩu"
+                   required>
+            <button class="btn btn-primary btn-full" type="submit">
+                Tạo tài khoản <span>→</span>
+            </button>
+        </form>
+        <p class="auth-switch">
+            Đã có tài khoản?
+            <a href="{{ url_for('login_view') }}">Đăng nhập</a>
+        </p>
+    </section>
+</div>
+{% endblock %}

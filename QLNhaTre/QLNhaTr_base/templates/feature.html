@@ -1,0 +1,31 @@
+{% extends 'layout/base.html' %}
+{% block title %}{{ feature.title }} | Mầm Xanh{% endblock %}
+{% block content %}
+<div class="feature-page-head">
+    <a class="back-link" href="{{ url_for('index') }}">
+        ← Quay lại trang chủ
+    </a>
+    <span class="feature-icon icon-{{ feature.color }}">
+        {{ feature.icon }}
+    </span>
+    <span class="eyebrow">PHÂN HỆ QUẢN LÍ</span>
+    <h1>{{ feature.title }}</h1>
+    <p>{{ feature.description }}</p>
+</div>
+<section class="coming-soon">
+    <div class="coming-icon">🛠️</div>
+    <h2>Chức năng đang được xây dựng</h2>
+    <p>
+        Đây là trang khung để tiếp tục lập trình nghiệp vụ
+        cho phân hệ này.
+    </p>
+    <div class="tag-list centered">
+        {% for item in feature['items'] %}
+            <span class="tag">{{ item }}</span>
+        {% endfor %}
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">
+        Về bảng điều khiển
+    </a>
+</section>
+{% endblock %}
