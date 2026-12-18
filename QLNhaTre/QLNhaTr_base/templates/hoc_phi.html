@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lí học phí</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="text-primary fw-bold">Quản lí học phí</h2>
+        <a href="/" class="btn btn-outline-secondary">← Về trang chủ</a>
+    </div>
+
+    <!-- Hiển thị thông báo (Flash messages) -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Quy định hiện hành + Form Tạo học phí tháng -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="alert alert-info h-100 mb-0 d-flex align-items-center">
+                <div>
+                    <div class="fw-bold mb-1">Quy định mức thu hiện hành:</div>
+                    Học phí: <strong>{{ "{:,.0f}".format(quy_dinh.hoc_phi |default(0)) }} đ/tháng</strong> |
+                    Tiền ăn: <strong>{{ "{:,.0f}".format(quy_dinh.tien_an |default(0)) }} đ/tháng</strong>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalSuaQuyDinh">✏️ Sửa mức thu</button>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <form method="POST" action="{{ url_for('tao_hoc_phi_thang_view') }}" class="card card-body h-100">
+                <div class="row g-2 align-items-end">
+                    <div class="col-4">
+                        <label class="form-label small fw-bold mb-1">Tháng</label>
+                        <input type="number" name="thang" class="form-control" min="1" max="12" value="{{ current_month }}" required>
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small fw-bold mb-1">Năm</label>
+                        <input type="number" name="nam" class="form-control" value="{{ current_year }}" required>
+                    </div>
+                    <div class="col-4">
+                        <button type="submit" class="btn btn-success w-100">+ Tạo phiếu</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Form tìm kiếm & lọc -->
+    <form method="GET" action="/quan-li-hoc-phi" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <input type="text" name="kw" class="form-control" placeholder="Tìm theo tên trẻ..."
+                   value="{{ request.args.get('kw', '') }}">
+        </div>
+        <div class="col-md-3">
+            <select name="trang_thai" class="form-select">
+                <option value="">-- Tất cả trạng thái --</option>
+                <option value="chua_dong" {% if request.args.get('trang_thai') == 'chua_dong' %}selected{% endif %}>Chưa đóng</option>
+                <option value="da_dong" {% if request.args.get('trang_thai') == 'da_dong' %}selected{% endif %}>Đã đóng</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Lọc / Tìm</button>
+        </div>
+        <div class="col-md-2">
+            <a href="/quan-li-hoc-phi" class="btn btn-outline-secondary w-100">Đặt lại</a>
+        </div>
+    </form>
+
+    <!-- Bảng danh sách học phí -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-primary">
+                    <tr>
+                        <th>#</th>
+                        <th>Tên trẻ</th>
+                        <th>Khoản thu</th>
+                        <th>Học phí</th>
+                        <th>Tiền ăn</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th class="text-center">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for hp in ds_hoc_phi %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td class="fw-bold">{{ hp.tre.ho_ten }}</td>
+                        <td>{{ hp.ten_hoc_phi }}</td>
+                        <td>{{ "{:,.0f}".format(hp.tien_hoc_phi) }} đ</td>
+                        <td>{{ "{:,.0f}".format(hp.tien_an) }} đ</td>
+                        <td class="text-danger fw-bold">{{ "{:,.0f}".format(hp.so_tien) }} đ</td>
+                        <td>
+                            {% if hp.hoa_don and hp.hoa_don.trang_thai == TrangThaiHoaDonEnum.DA_DONG %}
+                                <span class="badge bg-success">Đã đóng</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Chưa đóng</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if hp.hoa_don %}
+                                {% if hp.hoa_don.trang_thai == TrangThaiHoaDonEnum.CHUA_DONG %}
+                                    <a href="{{ url_for('thanh_toan_hoc_phi', hoa_don_id=hp.hoa_don.id) }}"
+                                       class="btn btn-sm btn-primary">
+                                        Đóng / QR
+                                    </a>
+                                {% else %}
+                                    <a href="{{ url_for('xuat_hoa_don', hoa_don_id=hp.hoa_don.id) }}"
+                                       class="btn btn-sm btn-outline-success">
+                                        Xuất hóa đơn
+                                    </a>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            Chưa có dữ liệu học phí. Hãy bấm <strong>+ Tạo phiếu</strong> ở trên để lập học phí tháng mới!
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Modal sửa mức thu học phí & tiền ăn -->
+<div class="modal fade" id="modalSuaQuyDinh" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ url_for('cap_nhat_quy_dinh_view') }}" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Cập nhật mức học phí & tiền ăn</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Học phí (VNĐ/tháng)</label>
+                    <input type="number" name="hoc_phi" class="form-control" min="0" step="1000"
+                           value="{{ quy_dinh.hoc_phi | int }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Tiền ăn (VNĐ/tháng)</label>
+                    <input type="number" name="tien_an" class="form-control" min="0" step="1000"
+                           value="{{ quy_dinh.tien_an | int }}" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary">Lưu mức thu mới</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
