@@ -1,4 +1,5 @@
-from sqlalchemy import Column, Integer, String, Boolean, Date, ForeignKey, Enum
+from datetime import datetime
+from sqlalchemy import Column, Integer, String, Boolean, Date, ForeignKey, Enum,DateTime, Float
 from sqlalchemy.orm import relationship
 from QLNhaTr_base import db
 from enum import Enum as RoleEnum
@@ -71,3 +72,46 @@ class LopHoc(BaseModel):
 
     def __str__(self):
         return self.ten_lop
+
+# Trạng thái hóa đơn học phí
+class TrangThaiHoaDonEnum(RoleEnum):
+    CHUA_DONG = 1
+    DA_DONG = 2
+
+
+# Bảng quy định chung (lấy tiền ăn, học phí mặc định)
+class QuyDinh(BaseModel):
+    tien_an = Column(Float, nullable=False, default=500000)      # Tiền ăn / tháng
+    hoc_phi = Column(Float, nullable=False, default=1500000)     # Học phí / tháng
+    si_so_toi_da = Column(Integer, default=25)
+    ngay_cap_nhat = Column(DateTime, default=datetime.now)
+
+
+# Bảng học phí (ghi nhận khoản thu của từng trẻ theo tháng/năm)
+class HocPhi(BaseModel):
+    ten_hoc_phi = Column(String(150), nullable=False)  # VD: "Học phí tháng 12/2026"
+    thang = Column(Integer, nullable=False)
+    nam = Column(Integer, nullable=False)
+    tien_hoc_phi = Column(Float, nullable=False, default=0)
+    tien_an = Column(Float, nullable=False, default=0)
+    so_tien = Column(Float, nullable=False)            # Tổng = tien_hoc_phi + tien_an
+
+    tre_id = Column(Integer, ForeignKey(Tre.id), nullable=False)
+    tre = relationship('Tre', backref='ds_hoc_phi', lazy=True)
+
+    hoa_don = relationship('HoaDon', backref='hoc_phi', uselist=False, lazy=True, cascade='all, delete-orphan')
+
+    def __str__(self):
+        return self.ten_hoc_phi
+
+
+# Bảng hóa đơn thanh toán học phí
+class HoaDon(BaseModel):
+    ngay_lap_hd = Column(DateTime, default=datetime.now)
+    tong_tien = Column(Float, nullable=False)
+    trang_thai = Column(Enum(TrangThaiHoaDonEnum), default=TrangThaiHoaDonEnum.CHUA_DONG)
+    noi_dung_chuyen_khoan = Column(String(255))
+
+    hoc_phi_id = Column(Integer, ForeignKey(HocPhi.id), nullable=False, unique=True)
+    nguoi_thu_id = Column(Integer, ForeignKey(User.id), nullable=True)
+    nguoi_thu = relationship('User', backref='ds_hoa_don_thu', lazy=True)

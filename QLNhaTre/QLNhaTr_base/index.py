@@ -1,11 +1,9 @@
 from flask import render_template, request, redirect, flash, url_for
-from flask_login import login_user, logout_user, login_required
-
+from flask_login import login_user, logout_user, login_required, current_user
+from datetime import datetime
 from QLNhaTr_base import app, login
 from QLNhaTr_base import dao
-from QLNhaTr_base import app, login
-from QLNhaTr_base import dao
-from QLNhaTr_base.models import User
+from QLNhaTr_base.models import User, TrangThaiHoaDonEnum
 
 from flask_login import login_user, logout_user, login_required
 
@@ -149,6 +147,9 @@ def feature(slug):
     # Khi bấm vào "Quản lí trẻ" sẽ chuyển sang trang quản lí trẻ
     if slug == 'quan-li-tre':
         return redirect(url_for('quan_li_tre'))
+    # Khi bấm vào "Quản lí học phí" sẽ chuyển sang trang quản lí học phí
+    if slug == 'hoc-phi':
+        return redirect(url_for('quan_li_hoc_phi'))
 
     return render_template('feature.html', feature=selected)
 
@@ -221,3 +222,90 @@ def xoa_tre(tre_id):
 @login.user_loader
 def load_user(user_id):
     return dao.get_user_by_id(user_id)
+
+@app.route('/quan-li-hoc-phi')
+@login_required
+def quan_li_hoc_phi():
+    kw = request.args.get('kw')
+    thang = request.args.get('thang')
+    nam = request.args.get('nam')
+    trang_thai = request.args.get('trang_thai')
+
+    ds_hoc_phi = dao.get_ds_hoc_phi(kw=kw, thang=thang, nam=nam, trang_thai=trang_thai)
+    quy_dinh = dao.get_quy_dinh_hien_tai()
+
+    return render_template(
+        'hoc_phi.html',
+        ds_hoc_phi=ds_hoc_phi,
+        quy_dinh=quy_dinh,
+        TrangThaiHoaDonEnum=TrangThaiHoaDonEnum,
+        current_month=datetime.now().month,
+        current_year=datetime.now().year
+    )
+@app.route('/quan-li-hoc-phi/tao-thang', methods=['POST'])
+@login_required
+def tao_hoc_phi_thang_view():
+    thang = request.form.get('thang')
+    nam = request.form.get('nam')
+
+    if thang and nam:
+        so_luong = dao.tao_hoc_phi_thang(thang, nam)
+        if so_luong > 0:
+            flash(f'Đã tạo thành công {so_luong} phiếu học phí tháng {thang}/{nam}!', 'success')
+        else:
+            flash(f'Tất cả trẻ đều đã có học phí tháng {thang}/{nam} rồi.', 'info')
+    else:
+        flash('Vui lòng chọn đầy đủ tháng và năm!', 'warning')
+
+    return redirect(url_for('quan_li_hoc_phi'))
+@app.route('/quan-li-hoc-phi/cap-nhat-quy-dinh', methods=['POST'])
+@login_required
+def cap_nhat_quy_dinh_view():
+    hoc_phi = request.form.get('hoc_phi')
+    tien_an = request.form.get('tien_an')
+
+    if hoc_phi and tien_an:
+        try:
+            dao.cap_nhat_quy_dinh(hoc_phi, tien_an)
+            flash('Đã cập nhật mức học phí và tiền ăn mới!', 'success')
+        except Exception as ex:
+            flash(f'Lỗi cập nhật: {str(ex)}', 'danger')
+    else:
+        flash('Vui lòng nhập đầy đủ mức học phí và tiền ăn!', 'warning')
+
+    return redirect(url_for('quan_li_hoc_phi'))
+@app.route('/hoc-phi/thanh-toan/<int:hoa_don_id>', methods=['GET', 'POST'])
+@login_required
+def thanh_toan_hoc_phi(hoa_don_id):
+    hd = dao.get_hoa_don_by_id(hoa_don_id)
+    if not hd:
+        flash('Không tìm thấy hóa đơn!', 'danger')
+        return redirect(url_for('quan_li_hoc_phi'))
+
+    # Nếu người dùng bấm nút "Xác nhận đã đóng"
+    if request.method == 'POST':
+        dao.xac_nhan_dong_hoc_phi(hd.id, current_user.id)
+        flash('Xác nhận đóng học phí thành công!', 'success')
+        return redirect(url_for('xuat_hoa_don', hoa_don_id=hd.id))
+
+    # Tạo link ảnh mã QR chuyển khoản tự động bằng VietQR (miễn phí, không cần cài thêm thư viện)
+    # Bạn thay ngân hàng và số tài khoản thật/giả định của trường vào đây:
+    bank_id = 'VCB'                 # Ví dụ: VCB, MB, TCB, BIDV...
+    account_no = '1234567890'       # Số tài khoản nhà trường
+    account_name = 'TRUONG MAM NON' # Tên chủ tài khoản (viết hoa không dấu)
+    amount = int(hd.tong_tien)
+    add_info = hd.noi_dung_chuyen_khoan.replace(' ', '%20')
+
+    qr_url = f"https://img.vietqr.io/image/{bank_id}-{account_no}-compact2.png?amount={amount}&addInfo={add_info}&accountName={account_name}"
+
+    return render_template('thanh_toan.html', hd=hd, qr_url=qr_url)
+@app.route('/hoc-phi/hoa-don/<int:hoa_don_id>')
+@login_required
+def xuat_hoa_don(hoa_don_id):
+    hd = dao.get_hoa_don_by_id(hoa_don_id)
+    if not hd:
+        flash('Không tìm thấy hóa đơn!', 'danger')
+        return redirect(url_for('quan_li_hoc_phi'))
+
+    return render_template('hoa_don.html', hd=hd, TrangThaiHoaDonEnum=TrangThaiHoaDonEnum)
+
