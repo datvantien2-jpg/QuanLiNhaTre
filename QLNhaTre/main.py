@@ -1,9 +1,6 @@
 from QLNhaTr_base import app, db
 
-# Import để đăng ký các route
 from QLNhaTr_base import index
-
-# Import các model để SQLAlchemy nhận diện
 from QLNhaTr_base import models
 
 

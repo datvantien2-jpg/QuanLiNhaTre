@@ -1,0 +1,95 @@
+{% extends 'layout/base.html' %}
+{% block title %}Quản lí trẻ | Mầm Xanh{% endblock %}
+{% block content %}
+<div class="compact-page-head">
+    <a class="back-link-compact" href="{{ url_for('index') }}">← Trang chủ</a>
+    <span class="divider">/</span>
+    <h1 class="page-title-compact">Quản lí trẻ</h1>
+</div>
+
+<!-- Form thêm trẻ mới -->
+<section class="card" style="padding: 20px; margin-bottom: 24px;">
+    <h2>Thêm trẻ mới</h2>
+    <form method="post" action="{{ url_for('them_tre') }}" class="auth-form">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+            <div>
+                <label for="ho_ten">Họ và tên</label>
+                <input id="ho_ten" name="ho_ten" type="text" placeholder="Nhập họ tên bé" required>
+            </div>
+            <div>
+                <label for="ngay_sinh">Ngày sinh</label>
+                <input id="ngay_sinh" name="ngay_sinh" type="date" required>
+            </div>
+            <div>
+                <label for="gioi_tinh">Giới tính</label>
+                <select id="gioi_tinh" name="gioi_tinh" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #d1d5db;">
+                    <option value="Nam">Nam</option>
+                    <option value="Nữ">Nữ</option>
+                </select>
+            </div>
+            <div>
+                <label for="dia_chi">Địa chỉ</label>
+                <input id="dia_chi" name="dia_chi" type="text" placeholder="Nhập địa chỉ">
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" style="margin-top: 12px;">
+            + Thêm trẻ
+        </button>
+    </form>
+</section>
+
+<!-- Tìm kiếm -->
+<section class="card" style="padding: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+        <h2 style="margin: 0;">Danh sách trẻ ({{ ds_tre|length }})</h2>
+        <form method="get" action="{{ url_for('quan_li_tre') }}" style="display: flex; gap: 8px;">
+            <input type="text" name="kw" value="{{ kw }}" placeholder="Tìm theo tên bé..."
+                   style="padding: 8px 12px; border-radius: 8px; border: 1px solid #d1d5db;">
+            <button class="btn btn-primary" type="submit">Tìm</button>
+            {% if kw %}
+                <a class="btn" href="{{ url_for('quan_li_tre') }}">Xóa lọc</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Bảng danh sách trẻ -->
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 2px solid #e5e7eb; text-align: left;">
+                    <th style="padding: 10px;">ID</th>
+                    <th style="padding: 10px;">Họ tên</th>
+                    <th style="padding: 10px;">Ngày sinh</th>
+                    <th style="padding: 10px;">Giới tính</th>
+                    <th style="padding: 10px;">Địa chỉ</th>
+                    <th style="padding: 10px;">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tre in ds_tre %}
+                <tr style="border-bottom: 1px solid #f3f4f6;">
+                    <td style="padding: 10px;">{{ tre.id }}</td>
+                    <td style="padding: 10px;"><strong>{{ tre.ho_ten }}</strong></td>
+                    <td style="padding: 10px;">{{ tre.ngay_sinh.strftime('%d/%m/%Y') }}</td>
+                    <td style="padding: 10px;">{{ tre.gioi_tinh }}</td>
+                    <td style="padding: 10px;">{{ tre.dia_chi or '' }}</td>
+                    <td style="padding: 10px; display: flex; gap: 8px;">
+                        <a class="btn" href="{{ url_for('sua_tre', tre_id=tre.id) }}">Sửa</a>
+                        <form method="post" action="{{ url_for('xoa_tre', tre_id=tre.id) }}"
+                              onsubmit="return confirm('Bạn có chắc muốn xóa bé {{ tre.ho_ten }}?');">
+                            <button class="btn" type="submit" style="color: #dc2626;">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="padding: 16px; text-align: center; color: #6b7280;">
+                        Chưa có hồ sơ trẻ nào.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

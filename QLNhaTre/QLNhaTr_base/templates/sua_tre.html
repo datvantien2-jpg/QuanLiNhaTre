@@ -1,0 +1,35 @@
+{% extends 'layout/base.html' %}
+{% block title %}Sửa thông tin trẻ | Mầm Xanh{% endblock %}
+{% block content %}
+<div class="feature-page-head">
+    <a class="back-link" href="{{ url_for('quan_li_tre') }}">
+        ← Quay lại danh sách trẻ
+    </a>
+    <span class="eyebrow">CẬP NHẬT HỒ SƠ</span>
+    <h1>Sửa thông tin: {{ tre.ho_ten }}</h1>
+</div>
+
+<section class="card" style="padding: 20px; max-width: 600px;">
+    <form method="post" action="{{ url_for('sua_tre', tre_id=tre.id) }}" class="auth-form">
+        <label for="ho_ten">Họ và tên</label>
+        <input id="ho_ten" name="ho_ten" type="text" value="{{ tre.ho_ten }}" required>
+
+        <label for="ngay_sinh">Ngày sinh</label>
+        <input id="ngay_sinh" name="ngay_sinh" type="date" value="{{ tre.ngay_sinh.strftime('%Y-%m-%d') }}" required>
+
+        <label for="gioi_tinh">Giới tính</label>
+        <select id="gioi_tinh" name="gioi_tinh" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #d1d5db;">
+            <option value="Nam" {% if tre.gioi_tinh =='Nam' %}selected{% endif %}>Nam</option>
+            <option value="Nữ" {% if tre.gioi_tinh =='Nữ' %}selected{% endif %}>Nữ</option>
+        </select>
+
+        <label for="dia_chi">Địa chỉ</label>
+        <input id="dia_chi" name="dia_chi" type="text" value="{{ tre.dia_chi or '' }}">
+
+        <div style="display: flex; gap: 10px; margin-top: 12px;">
+            <button class="btn btn-primary" type="submit">Lưu thay đổi</button>
+            <a class="btn" href="{{ url_for('quan_li_tre') }}">Hủy</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

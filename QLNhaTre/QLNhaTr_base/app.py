@@ -2,6 +2,7 @@ from functools import wraps
 import os
 import sqlite3
 from pathlib import Path
+import dao
 
 from flask import Flask, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -28,22 +29,6 @@ def close_db(_error=None):
         db.close()
 
 
-def init_db():
-    db = sqlite3.connect(app.config["DATABASE"])
-    db.execute("""
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            full_name TEXT NOT NULL,
-            username TEXT NOT NULL UNIQUE,
-            password_hash TEXT NOT NULL,
-            role TEXT NOT NULL DEFAULT 'Giáo viên',
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    """)
-    db.commit()
-    db.close()
-
-
 def login_required(view):
     @wraps(view)
     def wrapped_view(**kwargs):
@@ -57,32 +42,32 @@ def login_required(view):
 FEATURES = [
     {
         "title": "Quản lí trẻ", "description": "Thêm, tra cứu, cập nhật và quản lí hồ sơ trẻ.",
-        "icon": "👧", "color": "blue", "items": ["Thêm trẻ", "Tra cứu trẻ", "Sửa thông tin trẻ", "Xóa dữ liệu trẻ"],
+        "icon": "👧", "color": "blue",
         "endpoint": "feature", "slug": "quan-li-tre"
     },
     {
         "title": "Lập danh sách lớp", "description": "Sắp xếp trẻ vào lớp và theo dõi sĩ số.",
-        "icon": "📚", "color": "orange", "items": ["Thêm trẻ vào lớp", "Xóa trẻ khỏi lớp"],
+        "icon": "📚", "color": "orange",
         "endpoint": "feature", "slug": "danh-sach-lop"
     },
     {
         "title": "Quản lí học phí", "description": "Theo dõi học phí, tiền ăn và các khoản thu.",
-        "icon": "💳", "color": "blue", "items": ["Đóng học phí", "Xuất hóa đơn", "Tạo mã chuyển khoản"],
+        "icon": "💳", "color": "blue",
         "endpoint": "feature", "slug": "hoc-phi"
     },
     {
         "title": "Ghi nhận sức khỏe", "description": "Ghi nhận tình trạng sức khỏe hằng ngày của trẻ.",
-        "icon": "🩺", "color": "orange", "items": ["Cân nặng", "Nhiệt độ", "Ghi chú sức khỏe", "Thông báo"],
+        "icon": "🩺", "color": "orange",
         "endpoint": "feature", "slug": "suc-khoe"
     },
     {
         "title": "Thống kê, báo cáo", "description": "Tổng hợp sĩ số, giới tính và tình hình thu phí.",
-        "icon": "📊", "color": "blue", "items": ["Thống kê tổng thu", "Thống kê sĩ số lớp", "Thống kê nam, nữ"],
+        "icon": "📊", "color": "blue",
         "endpoint": "feature", "slug": "thong-ke"
     },
     {
         "title": "Thay đổi quy định", "description": "Cập nhật các quy định áp dụng trong nhà trẻ.",
-        "icon": "⚙️", "color": "orange", "items": ["Học phí", "Tiền ăn", "Giới hạn sĩ số lớp"],
+        "icon": "⚙️", "color": "orange",
         "endpoint": "feature", "slug": "quy-dinh"
     },
 ]
@@ -121,6 +106,30 @@ def register():
                 flash("Tên đăng nhập đã tồn tại. Vui lòng chọn tên khác.", "error")
 
     return render_template("register.html")
+
+
+@app.route('/feature/<slug>')
+@login_required
+def feature(slug):
+    selected = next(
+        (item for item in FEATURES if item['slug'] == slug),
+        None
+    )
+    if selected is None:
+        return render_template('404.html'), 404
+
+    # Khi bấm vào "Quản lí trẻ" sẽ chuyển sang trang quản lí trẻ
+    if slug == 'quan-li-tre':
+        return redirect(url_for('quan_li_tre'))
+
+    return render_template('feature.html', feature=selected)
+
+@app.route('/quan-li-tre')
+@login_required
+def quan_li_tre():
+    kw = request.args.get('kw', '').strip()
+    ds_tre = dao.get_all_tre(kw=kw)
+    return render_template('quan_li_tre.html', ds_tre=ds_tre, kw=kw)
 
 @app.route("/dang-nhap", methods=["GET", "POST"])
 def login():
@@ -164,8 +173,6 @@ def feature(slug):
 @app.errorhandler(404)
 def page_not_found(_error):
     return render_template("404.html"), 404
-
-init_db()
 
 if __name__ == "__main__":
     app.run(debug=True)

@@ -21,6 +21,7 @@
                 Bạn đang đăng nhập với vai trò
                 {{ current_user.role.value == 1 and 'Quản trị viên' or 'Giáo viên' }}.
             </div>
+
         {% endif %}
     </div>
     <div class="welcome-art" aria-hidden="true">
@@ -29,8 +30,6 @@
         <div class="cloud cloud-two"></div>
         <div class="hill hill-back"></div>
         <div class="hill hill-front"></div>
-        <div class="plant">🌼</div>
-        <div class="little-house">🏡</div>
     </div>
 </section>
 <section class="section-heading">
@@ -55,11 +54,6 @@
         </div>
         <h3>{{ feature.title }}</h3>
         <p>{{ feature.description }}</p>
-        <div class="tag-list">
-            {% for item in feature['items'] %}
-                <span class="tag">{{ item }}</span>
-            {% endfor %}
-        </div>
         <div class="card-link">
             Mở chức năng <span>→</span>
         </div>
