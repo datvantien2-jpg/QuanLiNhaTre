@@ -72,16 +72,65 @@ def get_quy_dinh_hien_tai():
         db.session.add(qd)
         db.session.commit()
     return qd
-def cap_nhat_quy_dinh(hoc_phi, tien_an):
-    qd_cu = get_quy_dinh_hien_tai()
-    qd_moi = QuyDinh(
-        hoc_phi=float(hoc_phi),
-        tien_an=float(tien_an),
-        si_so_toi_da=qd_cu.si_so_toi_da
+def get_ds_tre_dang_hoc():
+    return Tre.query.all()
+def get_hoc_phi_theo_nam_hoc(nam_hoc):
+    return HocPhi.query.filter_by(nam=nam_hoc).order_by(HocPhi.id.desc()).all()
+
+
+def tao_phieu_hoc_phi_cho_tre(tre_id, nam_hoc, co_an=False):
+    qd = get_quy_dinh_hien_tai()
+
+    # Không cho lập trùng phiếu cùng 1 trẻ trong cùng 1 năm học
+    da_co = HocPhi.query.filter_by(tre_id=tre_id, nam=nam_hoc).first()
+    if da_co:
+        return None, 'Trẻ này đã có phiếu học phí trong năm học này.'
+
+    tien_hoc_phi = float(qd.hoc_phi)
+    tien_an = float(qd.tien_an) if co_an else 0.0
+    tong_tien = tien_hoc_phi + tien_an
+
+    hp = HocPhi(
+        ten_hoc_phi=f"Học phí năm học {nam_hoc}",
+        tre_id=tre_id,
+        thang=0,
+        nam=nam_hoc,
+        tien_hoc_phi=tien_hoc_phi,
+        tien_an=tien_an,
+        so_tien=tong_tien
     )
-    db.session.add(qd_moi)
+    db.session.add(hp)
+    db.session.flush()  # Để lấy được hp.id trước khi commit
+
+    hd = HoaDon(
+        hoc_phi_id=hp.id,
+        tong_tien=tong_tien,
+        trang_thai= TrangThaiHoaDonEnum.CHUA_DONG,
+        noi_dung_chuyen_khoan=f"HOC PHI {nam_hoc} TRE {tre_id}"
+    )
+    db.session.add(hd)
     db.session.commit()
-    return qd_moi
+    return hp, 'Tạo phiếu học phí thành công.'
+
+
+def bat_tat_tien_an(hoc_phi_id):
+    hp = HocPhi.query.get(hoc_phi_id)
+    if not hp:
+        return False
+    if hp.hoa_don and hp.hoa_don.trang_thai == TrangThaiHoaDonEnum.DA_DONG:
+        return False
+    qd = get_quy_dinh_hien_tai()
+    if hp.tien_an and hp.tien_an > 0:
+        hp.tien_an = 0.0
+    else:
+        hp.tien_an = float(qd.tien_an)
+
+    hp.so_tien = float(hp.tien_hoc_phi) + float(hp.tien_an)
+    if hp.hoa_don:
+        hp.hoa_don.tong_tien = hp.so_tien
+
+    db.session.commit()
+    return True
 def get_ds_hoc_phi(kw=None, thang=None, nam=None, trang_thai=None):
     query = HocPhi.query.join(Tre).outerjoin(HoaDon)
 
@@ -98,49 +147,19 @@ def get_ds_hoc_phi(kw=None, thang=None, nam=None, trang_thai=None):
 
     return query.order_by(HocPhi.id.desc()).all()
 
-def tao_hoc_phi_thang(thang, nam):
-    qd = get_quy_dinh_hien_tai()
-    ds_tre = Tre.query.all()
-    so_luong_tao = 0
 
-    for t in ds_tre:
-        ton_tai = HocPhi.query.filter_by(tre_id=t.id, thang=int(thang), nam=int(nam)).first()
-        if not ton_tai:
-            tong_tien = qd.hoc_phi + qd.tien_an
-            hp = HocPhi(
-                ten_hoc_phi=f"Học phí tháng {thang}/{nam}",
-                thang=int(thang),
-                nam=int(nam),
-                tien_hoc_phi=qd.hoc_phi,
-                tien_an=qd.tien_an,
-                so_tien=tong_tien,
-                tre_id=t.id
-            )
-            db.session.add(hp)
-            db.session.flush()
-
-            hd = HoaDon(
-                tong_tien=tong_tien,
-                trang_thai=TrangThaiHoaDonEnum.CHUA_DONG,
-                noi_dung_chuyen_khoan=f"HP T{thang}{nam} {t.ho_ten}",
-                hoc_phi_id=hp.id
-            )
-            db.session.add(hd)
-            so_luong_tao += 1
-
-    db.session.commit()
-    return so_luong_tao
 
 def get_hoa_don_by_id(hoa_don_id):
     return HoaDon.query.get(int(hoa_don_id))
 
 
-def xac_nhan_dong_hoc_phi(hoa_don_id, nguoi_thu_id):
+def xac_nhan_dong_hoc_phi(hoa_don_id, nguoi_thu_id, phuong_thuc='Chuyển khoản'):
     hd = get_hoa_don_by_id(hoa_don_id)
     if hd:
         hd.trang_thai = TrangThaiHoaDonEnum.DA_DONG
         hd.ngay_lap_hd = datetime.now()
         hd.nguoi_thu_id = nguoi_thu_id
+        hd.phuong_thuc = phuong_thuc
         db.session.commit()
         return hd
     return None

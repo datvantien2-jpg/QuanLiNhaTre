@@ -115,3 +115,4 @@ class HoaDon(BaseModel):
     hoc_phi_id = Column(Integer, ForeignKey(HocPhi.id), nullable=False, unique=True)
     nguoi_thu_id = Column(Integer, ForeignKey(User.id), nullable=True)
     nguoi_thu = relationship('User', backref='ds_hoa_don_thu', lazy=True)
+    phuong_thuc = db.Column(db.String(50), default='Chuyển khoản')
