@@ -1,0 +1,16 @@
+{% extends 'layout/base.html' %}
+{% block title %}Thay đổi quy định | Admin{% endblock %}
+{% block header %}{% include 'admin/admin_header.html' %}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+<div class="admin-wrap"><a class="admin-back" href="{{ url_for('admin.dashboard') }}">← Bảng điều khiển</a>
+<div class="admin-heading"><div><span class="admin-kicker">THIẾT LẬP HỆ THỐNG</span><h1>Thay đổi quy định</h1><p>Cập nhật mức học phí, tiền ăn và sĩ số áp dụng.</p></div></div>
+<form method="post" class="admin-panel rule-form">
+<label>Học phí (VNĐ/tháng)<input type="number" name="hoc_phi" min="0" step="1000" value="{{ rule.hoc_phi or 0 }}" required></label>
+<label>Tiền ăn (VNĐ/ngày)<input type="number" name="tien_an" min="0" step="500" value="{{ rule.tien_an or 0 }}" required></label>
+<label>Sĩ số tối thiểu<input type="number" name="si_so_toi_thieu" min="0" value="{{ rule.si_so_toi_thieu or 0 }}" required></label>
+<label>Sĩ số tối đa<input type="number" name="si_so_toi_da" min="0" value="{{ rule.si_so_toi_da or 0 }}" required></label>
+<button class="admin-action primary" type="submit">Lưu quy định</button>
+<p class="empty-note">Lưu ý: thao tác này cập nhật bản ghi quy định hiện hành trong database.</p>
+</form></div>
+{% endblock %}

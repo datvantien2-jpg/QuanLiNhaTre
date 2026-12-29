@@ -1,0 +1,103 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Xác nhận kết quả khám{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+    <div class="feature-page-head">
+        <a class="back-link" href="{{ url_for('kham_suc_khoe', nk_id=data.nk_id, lop_id=data.lop_id, sua=1) }}">← Quay lại chỉnh sửa</a>
+        <h1>Xác nhận kết quả khám</h1>
+        <p>Kiểm tra thông tin trước khi lưu phiếu sức khỏe.</p>
+    </div>
+
+    <section class="feature-card" style="padding:24px;margin-bottom:20px">
+        <div class="section-heading">
+            <h2>Thông tin phiếu khám</h2>
+            <span class="section-pill">{{ data.ket_qua|length }} trẻ</span>
+        </div>
+
+        <p><strong>Ngày khám:</strong> {{ data.ngay }}</p>
+        <p><strong>Người khám:</strong> {{ current_user.full_name }}</p>
+        <p><strong>Số trẻ bị sốt:</strong> {{ data.fever|length }}</p>
+    </section>
+
+    <section class="feature-card" style="padding:24px">
+        <div class="section-heading">
+            <h2>Kết quả khám sức khỏe</h2>
+        </div>
+
+        {% if data.fever %}
+        <div class="flash flash-error" style="margin-bottom:20px">
+            Có trẻ có nhiệt độ trên 37,5°C. Vui lòng kiểm tra trạng thái hỗ trợ trước khi lưu phiếu.
+        </div>
+        {% endif %}
+
+        <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Họ tên trẻ</th>
+                        <th>Cân nặng (kg)</th>
+                        <th>Nhiệt độ (°C)</th>
+                        <th>Ghi chú</th>
+                        <th>Phụ huynh liên hệ</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in data.ket_qua %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ item.ho_ten }}</td>
+                        <td>{{ item.can_nang if item.can_nang is not none else '—' }}</td>
+                        <td>
+                            {{ item.nhiet_do ~ '°C' if item.nhiet_do is not none else '—' }}
+                            {% if item.nhiet_do is not none and item.nhiet_do > 37.5 %}
+                            <span style="color:#c62828"> - Sốt</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.ghi_chu or '--' }}</td>
+                        <td>
+                            {% if item.nhiet_do is not none and item.nhiet_do > 37.5 %}
+                                {% if item.parent_name %}
+                                    <strong>{{ item.parent_name }}</strong><br>
+                                    <a href="tel:{{ item.parent_phone }}">{{ item.parent_phone }}</a>
+                                {% else %}
+                                    Chưa có thông tin phụ huynh đại diện
+                                {% endif %}
+                            {% else %}
+                                --
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.nhiet_do is not none and item.nhiet_do > 37.5 %}
+                                {% if item.trang_thai_xu_ly %}
+                                    <span style="color:#16803c">Đã hỗ trợ</span>
+                                {% else %}
+                                    <span style="color:#c62828">Chưa hỗ trợ</span>
+                                {% endif %}
+                            {% else %}
+                                Bình thường
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <form method="post" style="display:flex;gap:12px;justify-content:flex-end;margin-top:24px">
+            <a class="btn btn-outline"
+               href="{{ url_for('kham_suc_khoe', nk_id=data.nk_id, lop_id=data.lop_id, sua=1) }}">
+                Quay lại chỉnh sửa
+            </a>
+
+            <button class="btn btn-primary" type="submit">
+                Lưu phiếu khám sức khỏe
+            </button>
+        </form>
+    </section>
+</div>
+{% endblock %}

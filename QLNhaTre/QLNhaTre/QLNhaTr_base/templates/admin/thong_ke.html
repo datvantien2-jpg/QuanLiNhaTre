@@ -1,0 +1,55 @@
+{% extends 'layout/base.html' %}
+{% block title %}Thống kê | Quản trị viên{% endblock %}
+{% block header %}{% include 'admin/admin_header.html' %}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+<div class="admin-wrap">
+  <a class="admin-back" href="{{ url_for('admin.dashboard') }}">← Bảng điều khiển</a>
+  <div class="admin-heading centered-admin-heading"><div><span class="admin-kicker">BÁO CÁO</span><h1>Thống kê hoạt động</h1></div></div>
+  <section class="admin-panel chart-panel">
+    <h2>Thống kê nam và nữ</h2>
+    <form method="get" class="filter-panel stats-filter">
+      <label>Lớp<select name="lop_id"><option value="">Tất cả lớp</option>{% for lop in ds_lop %}<option value="{{ lop.id }}" {% if lop_id == lop.id %}selected{% endif %}>{{ lop.ten_lop }}</option>{% endfor %}</select></label>
+      <label>Thời gian<select name="period"><option value="year" {% if period == 'year' %}selected{% endif %}>Theo năm</option><option value="quarter" {% if period == 'quarter' %}selected{% endif %}>Theo quý</option><option value="month" {% if period == 'month' %}selected{% endif %}>Theo tháng</option></select></label>
+      <label>Năm<input type="number" name="year" value="{{ year }}" min="2000" max="2100"></label>
+      <label>Quý<select name="quarter">{% for q in range(1,5) %}<option value="{{ q }}" {% if quarter == q %}selected{% endif %}>Quý {{ q }}</option>{% endfor %}</select></label>
+      <label>Tháng<select name="month">{% for m in range(1,13) %}<option value="{{ m }}" {% if month == m %}selected{% endif %}>Tháng {{ m }}</option>{% endfor %}</select></label>
+      <button class="admin-action primary" type="submit">Lọc thống kê</button>
+    </form>
+    <p class="chart-description">Khoảng thời gian: {{ start_date }} – {{ end_date }}</p>
+    <div class="chart-canvas-wrap chart-canvas-small"><canvas id="genderChart"></canvas></div>
+  </section>
+  <section class="admin-panel chart-panel">
+    <h2>Sĩ số trẻ theo lớp</h2>
+    <form method="get" class="filter-panel stats-filter">
+      <label>Thời gian<select name="class_period"><option value="year" {% if class_period == 'year' %}selected{% endif %}>Theo năm</option><option value="quarter" {% if class_period == 'quarter' %}selected{% endif %}>Theo quý</option><option value="month" {% if class_period == 'month' %}selected{% endif %}>Theo tháng</option></select></label>
+      <label>Năm<input type="number" name="class_year" value="{{ class_year }}" min="2000" max="2100"></label>
+      <label>Quý<select name="class_quarter">{% for q in range(1,5) %}<option value="{{ q }}" {% if class_quarter == q %}selected{% endif %}>Quý {{ q }}</option>{% endfor %}</select></label>
+      <label>Tháng<select name="class_month">{% for m in range(1,13) %}<option value="{{ m }}" {% if class_month == m %}selected{% endif %}>Tháng {{ m }}</option>{% endfor %}</select></label>
+      <button class="admin-action primary" type="submit">Lọc thống kê</button>
+    </form>
+    <p class="chart-description">Khoảng thời gian: {{ class_start_date }} – {{ class_end_date }}</p>
+    {% if class_labels %}<div class="chart-canvas-wrap"><canvas id="classChart"></canvas></div>{% else %}<p class="empty-note">Chưa có dữ liệu sĩ số trong khoảng thời gian này.</p>{% endif %}
+  </section>
+  <section class="admin-panel chart-panel">
+    <h2>Thống kê học phí đã lập</h2>
+    <p class="chart-description">Tổng giá trị hóa đơn được lập trong khoảng thời gian: <strong>{{ '{:,.0f}'.format(fee_total) }} đ</strong></p>
+    <div class="chart-canvas-wrap"><canvas id="feeChart"></canvas></div>
+  </section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const genderLabels={{ gender_labels|tojson }};
+const genderValues={{ gender_values|tojson }};
+const classLabels={{ class_labels|tojson }};
+const classValues={{ class_values|tojson }};
+const feeLabels={{ fee_labels|tojson }};
+const feeValues={{ fee_values|tojson }};
+const genderCanvas=document.getElementById('genderChart');
+if(genderCanvas)new Chart(genderCanvas,{type:'doughnut',data:{labels:genderLabels,datasets:[{data:genderValues}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}});
+const classCanvas=document.getElementById('classChart');
+if(classCanvas)new Chart(classCanvas,{type:'bar',data:{labels:classLabels,datasets:[{label:'Sĩ số trẻ',data:classValues}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+const feeCanvas=document.getElementById('feeChart');
+if(feeCanvas)new Chart(feeCanvas,{type:'bar',data:{labels:feeLabels,datasets:[{label:'Học phí (VNĐ)',data:feeValues}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true}}}});
+</script>
+{% endblock %}

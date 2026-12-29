@@ -7,10 +7,12 @@
         </span>
     </a>
     <div class="topnav">
-        <a class="nav-link" href="{{ url_for('index') }}">
-            Trang chủ
-        </a>
+        <a class="nav-link" href="{{ url_for('index') }}">Trang chủ</a>
         {% if current_user.is_authenticated %}
+            <a class="nav-link" href="{{ url_for('quan_li_tre') }}">Quản lí trẻ</a>
+            <a class="nav-link" href="{{ url_for('lap_danh_sach_lop') }}">Lập danh sách</a>
+            <a class="nav-link" href="{{ url_for('quan_li_hoc_phi') }}">Học phí</a>
+            <a class="nav-link" href="{{ url_for('kham_suc_khoe') }}">Sức khỏe</a>
             <span class="user-greeting">
                 Xin chào, <b>{{ current_user.full_name }}</b>
             </span>

@@ -1,0 +1,249 @@
+{% extends 'layout/base.html' %}
+{% block title %}Khám sức khỏe{% endblock %}
+{% block content %}
+    <div class="feature-page-head">
+        <a href="{{ url_for('index') }}" class="back-link">← Quay lại trang chủ</a>
+        <h1>Khám sức khỏe</h1>
+        <p>Theo dõi tình trạng sức khỏe của trẻ theo từng lớp học.</p>
+    </div>
+
+    <div class="feature-card" style="margin-bottom:24px;min-height:auto">
+        <div class="section-heading">
+            <span class="section-pill">01</span>
+            <h2>Chọn lớp học</h2>
+        </div>
+
+        <form method="get" class="auth-form">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
+                <div>
+                    <label>Niên khóa</label>
+                    <select name="nk_id" class="form-control" onchange="this.form.submit()" required>
+                        <option value="">-- Chọn niên khóa --</option>
+                        {% for nk in ds_nk %}
+                        <option value="{{ nk.id }}" {% if nk_id == nk.id %}selected{% endif %}>
+                            {{ nk.ten_nien_khoa }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label>Lớp học</label>
+                    <select name="lop_id" class="form-control" required>
+                        <option value="">-- Chọn lớp học --</option>
+                        {% for lop in ds_lop %}
+                        <option value="{{ lop.id }}" {% if lop_id == lop.id %}selected{% endif %}>
+                            {{ lop.ten_lop }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+                <button type="submit" class="btn btn-primary">
+                    Xem danh sách trẻ
+                </button>
+                <a class="btn btn-outline"
+                    href="{{ url_for('lich_su_suc_khoe', nk_id=nk_id or '', lop_id=lop_id or '') }}">
+                    Lịch sử khám
+                </a>
+            </div>
+        </form>
+    </div>
+
+    {% if lop_id and not children %}
+    <div class="flash flash-error">
+        Lớp học chưa có trẻ hoặc thông tin lớp không hợp lệ.
+    </div>
+    {% endif %}
+
+    {% if children %}
+    <div class="feature-card" style="min-height:auto">
+        <div class="section-heading">
+            <span class="section-pill">02</span>
+            <h2>Phiếu khám sức khỏe</h2>
+        </div>
+
+        <form method="post" class="auth-form">
+            <input type="hidden" name="nk_id" value="{{ nk_id }}">
+            <input type="hidden" name="lop_id" value="{{ lop_id }}">
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:20px">
+                <div>
+                    <label>Ngày khám</label>
+                    <input type="date"
+       name="ngay_kham"
+       value="{{ form_data.get('ngay_kham', today) }}"
+       required>
+                </div>
+
+                <div>
+                    <label>Người khám</label>
+                    <input type="text" value="{{ current_user.full_name }}" readonly>
+                </div>
+            </div>
+
+            <div class="helper-strip" style="margin-bottom:16px">
+                Tổng số trẻ trong lớp: <b>{{ children|length }}</b>
+            </div>
+
+            <div style="overflow-x:auto">
+                <table class="table table-bordered align-middle" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Họ tên trẻ</th>
+                            <th>Cân nặng (kg)</th>
+                            <th>Nhiệt độ (°C)</th>
+                            <th>Ghi chú</th>
+                            <th>Trạng thái xử lý</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for tre in children %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td><b>{{ tre.ho_ten }}</b></td>
+
+                            <td>
+                                <input type="number"
+       name="weight_{{ tre.id }}"
+       value="{{ form_data.get('weight_' ~ tre.id, '') }}"
+       step="0.1"
+       min="0.1"
+       placeholder="Không bắt buộc">
+                            </td>
+
+                            <td>
+                                <input type="number"
+       name="temp_{{ tre.id }}"
+       value="{{ form_data.get('temp_' ~ tre.id, '') }}"
+       step="0.1"
+       min="25"
+       max="45"
+       placeholder="Không bắt buộc"
+       oninput="kiemTraNhietDo(this, '{{ tre.id }}')">
+                            </td>
+
+                            <td>
+                                <input type="text"
+       name="note_{{ tre.id }}"
+       value="{{ form_data.get('note_' ~ tre.id, '') }}"
+       placeholder="Ghi chú">
+                            </td>
+
+                            <td>
+    <span id="binh_thuong_{{ tre.id }}">--</span>
+
+    <div id="xu_ly_{{ tre.id }}" style="display:none;gap:15px;align-items:flex-start;flex-wrap:wrap">
+        <div class="flash flash-error" style="margin:0;flex:1;min-width:180px">
+            <b>⚠ Trẻ bị sốt!</b>
+
+            {% set ns = namespace(found=false) %}
+
+            {% for link in tre.phu_huynh %}
+                {% if link.la_nguoi_dai_dien %}
+                    {% set ns.found = true %}
+                    <div style="margin-top:8px">
+                        <b>Phụ huynh:</b>
+                        {{ link.phu_huynh.ho_ten }}
+                    </div>
+                    <div>
+                        <b>SĐT:</b>
+                        {{ link.phu_huynh.so_dien_thoai }}
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+            {% if not ns.found %}
+                <div>Chưa có thông tin phụ huynh đại diện.</div>
+            {% endif %}
+        </div>
+
+        <div style="flex:1;min-width:180px">
+            <label>Đã hỗ trợ xử lý trẻ bệnh chưa?</label>
+
+            <select name="trang_thai_{{ tre.id }}"
+                    id="trang_thai_{{ tre.id }}"
+                    class="form-control"
+                    onchange="capNhatTrangThai({{ tre.id }})">
+                <option value="CHUA_XU_LY"
+                     {{ 'selected' if form_data.get('trang_thai_' ~ tre.id) == 'CHUA_XU_LY' }}>
+                        Chưa hỗ trợ
+                </option>
+
+            <option value="DA_XU_LY"
+                {{ 'selected' if form_data.get('trang_thai_' ~ tre.id) == 'DA_XU_LY' }}>
+             Đã hỗ trợ
+            </option>
+            </select>
+
+            <div id="ket_qua_{{ tre.id }}"
+                 style="color:red;font-weight:600;margin-top:6px">
+                Chưa xử lý
+            </div>
+        </div>
+    </div>
+</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+                <a href="{{ url_for('kham_suc_khoe') }}" class="btn btn-outline">
+                    Hủy
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    Lưu phiếu khám sức khỏe
+                </button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+<script>
+    function kiemTraNhietDo(inputOrId, optionalId) {
+        const id = optionalId || inputOrId;
+        const input = (typeof inputOrId === 'string')
+            ? document.getElementById(`temp_${id}`)
+            : inputOrId;
+        const xuLy = document.getElementById(`xu_ly_${id}`);
+        const trangThai = document.getElementById(`trang_thai_${id}`);
+        const binhThuong = document.getElementById(`binh_thuong_${id}`);
+        const nhietDo = parseFloat(input.value);
+
+        if (!isNaN(nhietDo) && nhietDo > 37.5) {
+            xuLy.style.display = "flex";
+            binhThuong.style.display = "none";
+            capNhatTrangThai(id);
+        } else {
+            xuLy.style.display = "none";
+            binhThuong.style.display = "inline";
+            trangThai.value = "CHUA_XU_LY";
+        }
+    }
+
+    function capNhatTrangThai(id) {
+        const trangThai = document.getElementById(`trang_thai_${id}`);
+        const ketQua = document.getElementById(`ket_qua_${id}`);
+
+        if (trangThai.value === "DA_XU_LY") {
+            ketQua.innerText = "Đã xử lý";
+            ketQua.style.color = "green";
+        } else {
+            ketQua.innerText = "Chưa xử lý";
+            ketQua.style.color = "red";
+        }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('input[name^="temp_"]').forEach(function (input) {
+        const treId = input.name.replace('temp_', '');
+        kiemTraNhietDo(input, treId);
+    });
+});
+</script>
+{% endblock %}

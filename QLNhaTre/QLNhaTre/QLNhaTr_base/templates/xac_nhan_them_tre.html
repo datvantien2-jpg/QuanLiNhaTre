@@ -1,0 +1,39 @@
+{% extends 'layout/base.html' %}
+{% block title %}Xác nhận trùng lặp | Mầm Xanh{% endblock %}
+{% block content %}
+<div class="feature-page-head"><a class="back-link" href="{{ url_for('quan_li_tre') }}">← Quay lại</a><h1>Cảnh báo trùng lặp hồ sơ</h1></div>
+<section class="auth-card wide-card duplicate-card">
+<form method="post" action="{{ url_for('xac_nhan_them_tre') }}" class="auth-form">
+    <input type="hidden" name="ho_ten" value="{{ tre_data.ho_ten }}">
+    <input type="hidden" name="ngay_sinh" value="{{ tre_data.ngay_sinh }}">
+    <input type="hidden" name="gioi_tinh" value="{{ tre_data.gioi_tinh }}">
+    <input type="hidden" name="dia_chi" value="{{ tre_data.dia_chi }}">
+    <input type="hidden" name="ph1_ho_ten" value="{{ ph1.ho_ten }}">
+    <input type="hidden" name="ph1_sdt" value="{{ ph1.so_dien_thoai }}">
+    <input type="hidden" name="ph1_email" value="{{ ph1.email }}">
+    {% if ph2 %}<input type="hidden" name="has_ph2" value="1"><input type="hidden" name="ph2_ho_ten" value="{{ ph2.ho_ten }}"><input type="hidden" name="ph2_sdt" value="{{ ph2.so_dien_thoai }}"><input type="hidden" name="ph2_email" value="{{ ph2.email }}">{% endif %}
+
+    {% if dup_tre %}
+    <div class="flash flash-warning"><strong>Thông tin trẻ có thể đã tồn tại.</strong> Vui lòng chọn hồ sơ cần sử dụng hoặc xác nhận tạo hồ sơ trẻ mới.</div>
+    <div class="choice-list">
+        {% for t in dup_tre %}<label><input type="radio" name="tre_choice" value="existing:{{ t.id }}" {% if loop.first %}checked{% endif %}> Sử dụng hồ sơ phù hợp {{ loop.index }}: {{ t.ho_ten }} ({{ t.ngay_sinh.strftime('%d/%m/%Y') }}, {{ t.gioi_tinh }})</label>{% endfor %}
+        <label><input type="radio" name="tre_choice" value="new"> Tạo hồ sơ trẻ mới với thông tin đã nhập</label>
+    </div>
+    {% else %}<input type="hidden" name="tre_choice" value="new">{% endif %}
+
+    {% if dup_ph1 %}
+    <div class="flash flash-info"><strong>Đã có thông tin phụ huynh trên hệ thống.</strong> Bạn có muốn sử dụng thông tin phụ huynh này không?</div>
+    <input type="hidden" name="ph1_existing_id" value="{{ dup_ph1[0].id }}">
+    <div class="choice-list"><label><input type="radio" name="ph1_confirm" value="yes" required> Có, sử dụng thông tin đã có</label><label><input type="radio" name="ph1_confirm" value="no" required> Không, quay lại và nhập thông tin phụ huynh khác</label></div>
+    {% endif %}
+
+    {% if ph2 and dup_ph2 %}
+    <div class="flash flash-info"><strong>Đã có thông tin phụ huynh thứ hai trên hệ thống.</strong> Bạn có muốn sử dụng thông tin phụ huynh này không?</div>
+    <input type="hidden" name="ph2_existing_id" value="{{ dup_ph2[0].id }}">
+    <div class="choice-list"><label><input type="radio" name="ph2_confirm" value="yes" required> Có, sử dụng thông tin đã có</label><label><input type="radio" name="ph2_confirm" value="no" required> Không, quay lại và nhập thông tin phụ huynh khác</label></div>
+    {% endif %}
+
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Xác nhận</button><a class="btn btn-outline" href="{{ url_for('quan_li_tre') }}">Hủy</a></div>
+</form>
+</section>
+{% endblock %}

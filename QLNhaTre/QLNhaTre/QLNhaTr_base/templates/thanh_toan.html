@@ -24,7 +24,7 @@
                     </div>
 
                     <form method="POST" class="d-grid gap-2">
-                        <!-- Chọn phương thức thanh toán -->
+                        
                         <div class="text-start mb-2">
                             <label class="form-label fw-bold">Chọn phương thức thanh toán:</label>
                             <div class="d-flex gap-3">
@@ -45,7 +45,7 @@
                             </div>
                         </div>
 
-                        <!-- Ảnh mã QR VietQR (chỉ hiện khi chọn Chuyển khoản) -->
+                        
                         <div id="qr-section" class="mb-3">
                             <div class="border rounded p-2 d-inline-block bg-white mb-2">
                                 <img src="{{ qr_url }}" alt="Mã QR chuyển khoản" class="img-fluid" style="max-width: 280px;">
@@ -55,7 +55,7 @@
                             </div>
                         </div>
 
-                        <!-- Ghi chú khi chọn Tiền mặt -->
+                        
                         <div id="cash-note" class="alert alert-warning text-start small mb-3" style="display: none;">
                             Vui lòng thu đủ <strong>{{ "{:,.0f}".format(hd.tong_tien) }} VNĐ</strong> tiền mặt trước khi bấm xác nhận.
                         </div>

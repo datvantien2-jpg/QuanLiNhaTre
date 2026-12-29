@@ -1,0 +1,11 @@
+<nav class="topbar admin-topbar">
+  <a class="brand" href="{{ url_for('admin.dashboard') }}"><span class="brand-mark">✿</span><span><strong>Mầm Xanh</strong><small>HỆ THỐNG QUẢN LÍ NHÀ TRẺ</small></span></a>
+  <div class="topnav">
+    <a class="nav-link" href="{{ url_for('admin.dashboard') }}">Bảng điều khiển</a>
+    <a class="nav-link" href="{{ url_for('admin.thong_ke') }}">Thống kê</a>
+    <a class="nav-link" href="{{ url_for('admin.quy_dinh') }}">Thay đổi quy định</a>
+    <a class="nav-link" href="{{ url_for('admin.quan_li_du_lieu') }}">Quản lí dữ liệu</a>
+    {% if current_user.is_authenticated %}<span class="user-greeting">Xin chào, <b>{{ current_user.full_name }}</b></span>
+    <form action="{{ url_for('logout_view') }}" method="post" class="logout-form"><button class="btn btn-outline" type="submit">Đăng xuất</button></form>{% endif %}
+  </div>
+</nav>

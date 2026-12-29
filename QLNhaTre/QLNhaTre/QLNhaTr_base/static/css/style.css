@@ -1,6 +1,6 @@
-/* =========================================================
-   1. BIẾN MÀU & CẤU HÌNH CHUNG
-   ========================================================= */
+
+
+
 :root {
     --blue: #dff2ff;
     --blue-strong: #69b9e8;
@@ -23,7 +23,7 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--ink);
-    font-family: 'Nunito', sans-serif;
+    font-family: 'Open Sans', sans-serif;
     font-size: 15px;
 }
 
@@ -34,9 +34,9 @@ body {
 }
 
 
-/* =========================================================
-   2. THANH ĐIỀU HƯỚNG (TOPBAR)
-   ========================================================= */
+
+
+
 .topbar {
     height: 76px;
     padding: 0 max(5vw, 24px);
@@ -82,7 +82,7 @@ body {
     letter-spacing: 1.1px;
     color: #91a4b1;
     font-weight: 800;
-    margin-top: 4px;
+    margin-top: 2px;
 }
 
 .topnav {
@@ -118,14 +118,14 @@ body {
     margin-left: 10px;
 }
 
-/* =========================================================
-   3. NÚT BẤM (BUTTONS)
-   ========================================================= */
+
+
+
 .btn {
     border: 0;
     border-radius: 12px;
     padding: 12px 19px;
-    font: 800 14px 'Nunito', sans-serif;
+    font: 800 14px 'Roboto', sans-serif;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
@@ -167,16 +167,16 @@ body {
     margin-top: 9px;
 }
 
-/* =========================================================
-   4. TRANG CHỦ - BANNER CHÀO MỪNG
-   ========================================================= */
+
+
+
 .welcome-banner {
-    min-height: 280px;
+    min-height: 185px;
     border-radius: 25px;
     background: linear-gradient(112deg, #dff2ff 0%, #eaf7ff 57%, #ffead6 100%);
     position: relative;
     overflow: hidden;
-    padding: 42px 48px;
+    padding: 20px 30px;
     display: flex;
     align-items: center;
     box-shadow: var(--shadow);
@@ -224,7 +224,7 @@ body {
     margin-top: 12px;
 }
 
-/* Minh họa trang trí trên banner */
+
 .welcome-art {
     position: absolute;
     right: 0;
@@ -325,9 +325,9 @@ body {
 }
 
 
-/* =========================================================
-   5. TRANG CHỦ - DANH SÁCH CHỨC NĂNG
-   ========================================================= */
+
+
+
 .section-heading {
     display: flex;
     align-items: end;
@@ -475,9 +475,9 @@ body {
 }
 
 
-/* =========================================================
-   6. THÔNG BÁO (FLASH) & FOOTER
-   ========================================================= */
+
+
+
 .flash-list {
     display: grid;
     gap: 8px;
@@ -515,9 +515,9 @@ body {
 }
 
 
-/* =========================================================
-   7. TRANG ĐĂNG NHẬP / ĐĂNG KÝ
-   ========================================================= */
+
+
+
 .auth-wrap {
     display: flex;
     justify-content: center;
@@ -571,7 +571,7 @@ body {
     padding: 12px 13px;
     border: 1px solid #dce8ee;
     border-radius: 10px;
-    font: 600 14px 'Nunito', sans-serif;
+    font: 600 14px 'Roboto', sans-serif;
     outline: none;
     color: var(--ink);
 }
@@ -594,15 +594,15 @@ body {
 }
 
 
-/* =========================================================
-   8. TRANG CHỨC NĂNG CON (ĐÃ THU GỌN ĐẦU TRANG)
-   ========================================================= */
+
+
+
 .feature-page-head {
     display: flex;
     align-items: center;
     gap: 12px;
     text-align: left;
-    padding: 8px 0 12px;
+    padding: 8px 0 10px;
     margin-bottom: 18px;
     border-bottom: 1px solid var(--line);
 }
@@ -623,7 +623,7 @@ body {
     color: var(--ink);
 }
 
-/* Ẩn các thành phần rườm rà nếu HTML vẫn còn để đó */
+
 .feature-page-head .feature-icon,
 .feature-page-head .eyebrow,
 .feature-page-head p {
@@ -662,9 +662,9 @@ body {
 }
 
 
-/* =========================================================
-   9. RESPONSIVE (TABLET & MOBILE)
-   ========================================================= */
+
+
+
 @media (max-width: 800px) {
     .feature-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -676,7 +676,8 @@ body {
     }
 
     .welcome-banner {
-        padding: 34px 30px;
+        min-height: 165px;
+        padding: 25px 28px;
     }
 
     .welcome-banner h1 {
@@ -716,9 +717,9 @@ body {
     }
 
     .welcome-banner {
-        min-height: 290px;
-        padding: 27px 23px;
-        align-items: flex-start;
+        min-height: 155px;
+        padding: 22px 20px;
+        align-items: center;
     }
 
     .welcome-copy {
@@ -759,4 +760,179 @@ body {
     .auth-card {
         padding: 27px 22px;
     }
+}
+
+
+
+
+body, button, input, select, textarea {
+    font-family: 'Open Sans', Arial, sans-serif;
+}
+body { font-size: 15px; line-height: 1.55; }
+.brand-mark, .btn, .auth-card, .feature-card, .welcome-banner,
+.hp-card, .hp-info-box, .coming-soon, .flash, .section-pill,
+input, select, textarea, .admin-card, .admin-panel, .filter-panel {
+    border-radius: 8px;
+}
+.brand-mark { border-radius: 9px; }
+.btn { border-radius: 6px; font-size: 14px; }
+label, .nav-link, .back-link { font-size: 14px; }
+.eyebrow, .brand small, .admin-kicker { font-size: 12px; }
+.feature-card {
+    min-height: 150px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-decoration: none;
+    border: 1px solid var(--line);
+    box-shadow: 0 3px 12px rgba(40, 70, 90, .04);
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.feature-card:hover {
+    border-color: #b7d6e6;
+    box-shadow: 0 7px 20px rgba(40, 70, 90, .08);
+    transform: translateY(-2px);
+}
+.feature-card h3 { margin: 0 0 8px; font-size: 19px; color: var(--ink); }
+.feature-card > p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--muted); }
+.feature-page-head {
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 12px;
+    padding: 8px 0 20px;
+    margin-bottom: 22px;
+    text-align: center;
+}
+.feature-page-head .back-link {
+    justify-self: start;
+    padding: 9px 14px;
+    border: 1px solid #d7e3e9;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--blue-deep);
+    text-decoration: none;
+}
+.feature-page-head h1 { font-size: 30px; line-height: 1.25; font-weight: 700; }
+.feature-page-head p { display: block; margin: -4px 0 0; font-size: 15px; color: var(--muted); }
+.wide-card { width: 100%; max-width: 100%; margin-bottom: 20px; padding: 24px; }
+.wide-card h2 { margin: 0 0 16px; font-size: 20px; }
+.wide-card h3 { margin: 20px 0 8px; font-size: 16px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.form-grid label { display: block; margin-bottom: 6px; font-weight: 600; }
+.form-grid input, .form-grid select, .search-row input { width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid #d7e3e9; background: #fff; color: var(--ink); font: inherit; }
+.search-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.search-row input { width: 220px; }
+.compact-heading { align-items: center; margin-bottom: 16px; }
+.data-table-wrap { width: 100%; overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 14px; }
+.data-table th { padding: 12px; text-align: left; white-space: nowrap; background: #f1f6f8; border-bottom: 1px solid var(--line); font-weight: 700; }
+.data-table td { padding: 12px; border-bottom: 1px solid #edf1f3; vertical-align: middle; }
+.data-table tr:last-child td { border-bottom: 0; }
+.table-actions { display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.table-actions form { margin: 0; }
+.table-empty, .table-muted { padding: 18px !important; text-align: center; color: var(--muted); }
+.btn-danger-outline { color: #a7463c; border-color: #e8c5c0; }
+.hp-badge { display: inline-block; padding: 5px 9px; border-radius: 5px; font-size: 13px; font-weight: 600; }
+.hp-badge-paid { background: #e7f7ee; color: #347b54; }
+.hp-badge-unpaid { background: #fff0e2; color: #a56832; }
+.inline-form { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.inline-check { display: inline-flex; align-items: center; gap: 8px; }
+@media (max-width: 650px) {
+    .feature-page-head h1 { font-size: 25px; }
+    .compact-heading { align-items: flex-start; }
+    .search-row, .search-row input { width: 100%; }
+    .inline-form { align-items: flex-start; flex-direction: column; }
+}
+
+
+.section-pill, .brand small, .card-link, .metric-label, .hp-field label { font-size: 13px; }
+input, select, textarea, .btn, .auth-card, .feature-card, .welcome-banner,
+.hp-card, .hp-info-box, .admin-card, .admin-panel, .filter-panel, .coming-soon {
+    border-radius: 7px !important;
+}
+
+.section-pill { border-radius: 6px !important; }
+
+.hp-field label{font-size:13px!important}
+
+small, .eyebrow, .admin-kicker, .section-pill, .empty-note { font-size:13px!important; }
+p[style*="font-size: 12px"], div[style*="font-size: 12px"] { font-size:13px!important; }
+
+
+
+
+body, button, input, select, textarea {
+    font-family: 'Roboto', Arial, sans-serif;
+}
+body { font-size: 16px; line-height: 1.5; }
+.page-shell { margin-top: 12px; margin-bottom: 28px; }
+.topbar { min-height: 70px; height: auto; padding: 9px max(3vw, 18px); gap: 12px; }
+.topnav { gap: 10px 15px; flex-wrap: wrap; }
+.nav-link { font-size: 15px; white-space: nowrap; }
+.user-greeting { font-size: 14px; white-space: nowrap; }
+.brand { gap: 9px; }
+.brand strong { font-size: 20px; }
+.brand small { font-size: 12px; }
+
+
+label, .form-grid label, .auth-form label { font-size: 15px; }
+input, select, textarea { font-size: 15px; }
+.btn { font-size: 15px; padding: 10px 16px; }
+.btn-small { font-size: 14px; padding: 8px 12px; }
+.eyebrow, .section-pill, .empty-note, .brand small, small { font-size: 13px; }
+.data-table { font-size: 15px; }
+.data-table th, .data-table td { padding: 10px 11px; }
+.feature-page-head h1 { font-size: 32px; }
+.feature-page-head { gap: 7px; padding: 5px 0 14px; margin-bottom: 14px; }
+.feature-page-head .back-link { font-size: 15px; padding: 8px 12px; }
+
+
+.page-shell > section, .page-shell > .auth-card { margin-bottom: 14px; }
+.wide-card { padding: 20px; margin-bottom: 14px; }
+.wide-card h2 { margin-bottom: 12px; }
+.wide-card h3 { margin: 14px 0 7px; }
+.form-grid { gap: 10px; margin-bottom: 12px; }
+.auth-form { gap: 9px; }
+.section-heading { margin-bottom: 12px; }
+.compact-heading { margin-bottom: 10px; }
+.feature-grid { gap: 14px; }
+.feature-card { min-height: 132px; padding: 18px 20px; }
+.feature-card h3 { font-size: 20px; margin-bottom: 6px; }
+.feature-card > p { font-size: 16px; }
+.search-row { gap: 6px; }
+.data-table-wrap { margin-top: 6px; }
+
+
+.edit-child-card { max-width: 100%; }
+.edit-child-card h2 { margin-top: 4px; }
+.form-actions { display: flex; align-items: center; gap: 9px; margin-top: 10px; flex-wrap: wrap; }
+.duplicate-card { max-width: 100%; }
+.choice-list { display: grid; gap: 9px; margin: 10px 0 16px; }
+.choice-list label { display: flex; align-items: center; gap: 9px; font-weight: 600; }
+.choice-list input[type="radio"] { width: auto; min-height: auto; }
+.flash-warning { background: #fff6e8; color: #89591e; border: 1px solid #f1d6a9; }
+
+
+.health-detail-card { width: 100%; max-width: none; min-height: 68vh; padding: 26px 30px; }
+.health-detail-table { width: 100%; overflow-x: auto; margin: 16px 0 18px; }
+.health-detail-table .data-table { width: 100%; min-width: 900px; }
+.health-detail-card > p { margin: 7px 0; font-size: 16px; }
+
+@media (max-width: 1050px) {
+    .topbar { align-items: flex-start; }
+    .topnav { justify-content: flex-end; }
+}
+@media (max-width: 760px) {
+    .topbar { flex-direction: column; align-items: stretch; }
+    .topnav { justify-content: flex-start; gap: 9px 13px; }
+    .user-greeting { width: 100%; }
+    .feature-page-head h1 { font-size: 28px; }
+    .wide-card { padding: 16px; }
+    .health-detail-card { padding: 18px 14px; }
+}
+
+@supports selector(.page-shell:has(.health-detail-card)) {
+    .page-shell:has(.health-detail-card) { width: min(1500px, 96%); }
 }

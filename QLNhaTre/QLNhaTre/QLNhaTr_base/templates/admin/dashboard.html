@@ -1,0 +1,21 @@
+{% extends 'layout/base.html' %}
+{% block title %}Bảng điều khiển Admin | Mầm Xanh{% endblock %}
+{% block header %}{% include 'admin/admin_header.html' %}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+<div class="admin-wrap">
+  <div class="admin-heading"><div><span class="admin-kicker">KHU VỰC QUẢN TRỊ</span><h1>Bảng điều khiển</h1><p>Tổng quan dữ liệu hiện có của nhà trẻ.</p></div></div>
+  <div class="admin-grid three">
+    <article class="admin-card"><span class="metric-label">Tổng số trẻ</span><strong>{{ total_children }}</strong></article>
+    <article class="admin-card"><span class="metric-label">Giáo viên</span><strong>{{ total_teachers }}</strong></article>
+    <article class="admin-card"><span class="metric-label">Lớp học</span><strong>{{ total_classes }}</strong></article>
+  </div>
+  <div class="admin-grid two">
+    <section class="admin-panel"><span class="admin-kicker">THỐNG KÊ</span><h2>Thống kê hoạt động</h2><p>Xem cơ cấu giới tính, sĩ số theo lớp và tình hình học phí.</p><a class="admin-action primary" href="{{ url_for('admin.thong_ke') }}">Mở thống kê</a></section>
+    <section class="admin-panel"><span class="admin-kicker">THIẾT LẬP</span><h2>Quy định hiện hành</h2>
+      {% if rule %}<p>Học phí: <b>{{ '{:,.0f}'.format(rule.hoc_phi or 0) }} đ</b><br>Tiền ăn: <b>{{ '{:,.0f}'.format(rule.tien_an or 0) }} đ</b><br>Sĩ số: <b>{{ rule.si_so_toi_thieu }}–{{ rule.si_so_toi_da }}</b></p>{% else %}<p>Chưa có dữ liệu quy định.</p>{% endif %}
+      <a class="admin-action" href="{{ url_for('admin.quy_dinh') }}">Thay đổi quy định</a>
+    </section>
+  </div>
+</div>
+{% endblock %}

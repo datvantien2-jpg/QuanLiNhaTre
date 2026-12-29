@@ -1,0 +1,44 @@
+{% extends 'layout/base.html' %}
+{% block title %}Sửa thông tin trẻ | Mầm Xanh{% endblock %}
+{% block content %}
+{% set draft_mode = is_draft|default(false) %}
+{% set child_name = tre.get('ho_ten', '') if draft_mode else tre.ho_ten %}
+{% set child_birth = tre.get('ngay_sinh', '') if draft_mode else tre.ngay_sinh.strftime('%Y-%m-%d') %}
+{% set child_gender = tre.get('gioi_tinh', 'Nam') if draft_mode else tre.gioi_tinh %}
+{% set child_address = tre.get('dia_chi', '') if draft_mode else (tre.dia_chi or '') %}
+<div class="feature-page-head">
+    <a class="back-link" href="{% if from_class %}{{ url_for('lap_danh_sach_lop', nien_khoa_id=nien_khoa_id) }}{% else %}{{ url_for('quan_li_tre') }}{% endif %}">← Quay lại</a>
+    <span class="eyebrow">CẬP NHẬT HỒ SƠ</span>
+    <h1>Sửa thông tin: {{ child_name }}</h1>
+</div>
+<section class="auth-card wide-card edit-child-card">
+    <form method="post" action="{% if draft_mode %}{{ url_for('sua_tre_tam', uid=draft_uid) }}{% else %}{{ url_for('sua_tre', tre_id=tre.id) }}{% endif %}" class="auth-form">
+        {% if from_class %}<input type="hidden" name="from_class" value="1"><input type="hidden" name="nien_khoa_id" value="{{ nien_khoa_id or '' }}">{% endif %}
+        <h2>Thông tin trẻ</h2>
+        <div class="form-grid">
+            <div><label for="ho_ten">Họ tên trẻ *</label><input id="ho_ten" name="ho_ten" value="{{ child_name }}" required></div>
+            <div><label for="ngay_sinh">Ngày sinh *</label><input id="ngay_sinh" name="ngay_sinh" type="date" value="{{ child_birth }}" required></div>
+            <div><label for="gioi_tinh">Giới tính *</label><select id="gioi_tinh" name="gioi_tinh" required><option value="Nam" {% if child_gender == 'Nam' %}selected{% endif %}>Nam</option><option value="Nữ" {% if child_gender == 'Nữ' %}selected{% endif %}>Nữ</option></select></div>
+            <div><label for="dia_chi">Địa chỉ</label><input id="dia_chi" name="dia_chi" value="{{ child_address }}"></div>
+        </div>
+        <h2>Phụ huynh đại diện *</h2>
+        {% if not draft_mode and ph1 %}<input type="hidden" name="ph1_id" value="{{ ph1.id }}">{% elif draft_mode %}<input type="hidden" name="ph1_id" value="">{% endif %}
+        <div class="form-grid">
+            <div><label for="ph1_ho_ten">Họ tên phụ huynh *</label><input id="ph1_ho_ten" name="ph1_ho_ten" value="{{ ph1.ho_ten if ph1 else '' }}" required></div>
+            <div><label for="ph1_sdt">Số điện thoại *</label><input id="ph1_sdt" name="ph1_sdt" type="tel" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" title="Nhập đúng 10 chữ số" value="{{ ph1.so_dien_thoai if ph1 else '' }}" required></div>
+            <div><label for="ph1_email">Email</label><input id="ph1_email" name="ph1_email" type="email" value="{{ ph1.email if ph1 else '' }}"></div>
+        </div>
+        <h2>Phụ huynh thứ hai (không bắt buộc)</h2>
+        {% if not draft_mode and ph2 %}<input type="hidden" name="ph2_id" value="{{ ph2.id }}">{% endif %}
+        <div class="form-grid">
+            <div><label for="ph2_ho_ten">Họ tên phụ huynh</label><input id="ph2_ho_ten" name="ph2_ho_ten" value="{{ ph2.ho_ten if ph2 else (tre.get('ph2_ho_ten', '') if draft_mode else '') }}"></div>
+            <div><label for="ph2_sdt">Số điện thoại</label><input id="ph2_sdt" name="ph2_sdt" type="tel" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" title="Nhập đúng 10 chữ số" value="{{ ph2.so_dien_thoai if ph2 else (tre.get('ph2_sdt', '') if draft_mode else '') }}"></div>
+            <div><label for="ph2_email">Email</label><input id="ph2_email" name="ph2_email" type="email" value="{{ ph2.email if ph2 else (tre.get('ph2_email', '') if draft_mode else '') }}"></div>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Lưu thay đổi</button>
+            <a class="btn btn-outline" href="{% if from_class %}{{ url_for('lap_danh_sach_lop', nien_khoa_id=nien_khoa_id) }}{% else %}{{ url_for('quan_li_tre') }}{% endif %}">Hủy</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

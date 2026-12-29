@@ -1,0 +1,81 @@
+{% extends 'layout/base.html' %}
+{% block title %}Quản lí học phí | Mầm Xanh{% endblock %}
+{% block content %}
+<div class="feature-page-head">
+  <a class="back-link" href="{{ url_for('index') }}">← Quay lại trang chủ</a>
+  <h1>Quản lí học phí</h1>
+</div>
+<section class="auth-card wide-card">
+  <h2>Chọn niên khóa và lớp</h2>
+  <form method="get" action="{{ url_for('quan_li_hoc_phi') }}" class="form-grid">
+    <div><label for="nien_khoa_id">Niên khóa</label>
+      <select id="nien_khoa_id" name="nien_khoa_id" required onchange="this.form.submit()">
+        <option value="">Chọn niên khóa</option>
+        {% for nk in ds_nien_khoa %}<option value="{{ nk.id }}" {% if selected_nk and selected_nk.id == nk.id %}selected{% endif %}>{{ nk.ten_nien_khoa }}</option>{% endfor %}
+      </select>
+    </div>
+  </form>
+  {% if selected_nk %}
+  <form method="get" action="{{ url_for('quan_li_hoc_phi') }}" class="form-grid">
+    <input type="hidden" name="nien_khoa_id" value="{{ selected_nk.id }}">
+    <div><label for="lop_id">Lớp</label>
+      <select id="lop_id" name="lop_id" required>
+        <option value="">Chọn lớp</option>
+        {% for lop in ds_lop %}<option value="{{ lop.id }}" {% if lop_id == lop.id %}selected{% endif %}>{{ lop.ten_lop }} ({{ lop.si_so }} trẻ)</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Xem danh sách lớp</button></div>
+  </form>
+  {% endif %}
+  {% if selected_nk and lop_id %}
+  <form method="post" action="{{ url_for('tao_hoc_phi_view') }}" class="inline-form" style="margin-top:18px">
+    <input type="hidden" name="nien_khoa_id" value="{{ selected_nk.id }}">
+    <input type="hidden" name="lop_id" value="{{ lop_id }}">
+    <label class="inline-check"><input type="checkbox" name="co_an"> Đăng ký tiền ăn cho cả lớp</label>
+    <button class="btn btn-primary" type="submit">Lập phiếu cho toàn bộ lớp</button>
+  </form>
+  {% endif %}
+</section>
+<section class="auth-card wide-card">
+  <h2>Mức thu hiện hành</h2>
+  <p>Học phí: <strong>{{ '{:,.0f}'.format(quy_dinh.hoc_phi or 0) }} đ</strong> · Tiền ăn: <strong>{{ '{:,.0f}'.format(quy_dinh.tien_an or 0) }} đ</strong></p>
+</section>
+{% if selected_nk and lop_id %}
+<section class="auth-card wide-card">
+  <div class="section-heading compact-heading"><h2>Danh sách lớp và phiếu học phí</h2><span class="section-pill">{{ ds_tre_lop|length }} trẻ</span></div>
+  <div class="data-table-wrap"><table class="data-table">
+    <thead><tr><th>STT</th><th>Họ tên trẻ</th><th>Giới tính</th><th>Học phí</th><th>Tiền ăn</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+    <tbody>
+    {% for tre in ds_tre_lop %}
+      {% set hp = fee_map.get(tre.id) %}
+      {% set paid = hp and hp.hoa_don and hp.hoa_don.trang_thai.name == 'DA_DONG' %}
+      <tr>
+        <td>{{ loop.index }}</td><td><strong>{{ tre.ho_ten }}</strong></td><td>{{ tre.gioi_tinh }}</td>
+        {% if hp %}
+          <td>{{ '{:,.0f}'.format(hp.tien_hoc_phi) }} đ</td><td>{{ '{:,.0f}'.format(hp.tien_an) }} đ</td><td><strong>{{ '{:,.0f}'.format(hp.so_tien) }} đ</strong></td>
+          <td>{% if paid %}<span class="hp-badge hp-badge-paid">Đã thanh toán</span>{% else %}<span class="hp-badge hp-badge-unpaid">Chưa thanh toán</span>{% endif %}</td>
+          <td>{% if hp.hoa_don %}
+            {% if paid %}<a class="btn btn-outline btn-small" href="{{ url_for('xuat_hoa_don', hoa_don_id=hp.hoa_don.id) }}">Xem hóa đơn</a>
+            {% else %}
+              <div class="table-actions">
+                <form method="post" action="{{ url_for('doi_tien_an_view', hoc_phi_id=hp.id) }}">
+                  <input type="hidden" name="nam_hoc" value="{{ nam_hoc }}">
+                  <input type="hidden" name="lop_id" value="{{ lop_id }}">
+                  <input type="hidden" name="nien_khoa_id" value="{{ selected_nk.id }}">
+                  <button class="btn btn-outline btn-small" type="submit">{{ 'Bỏ tiền ăn' if hp.tien_an else 'Thêm tiền ăn' }}</button>
+                </form>
+                <a class="btn btn-primary btn-small" href="{{ url_for('thanh_toan_hoc_phi', hoa_don_id=hp.hoa_don.id) }}">Thanh toán</a>
+              </div>
+            {% endif %}{% endif %}</td>
+        {% else %}
+          <td colspan="4" class="table-muted">Chưa lập phiếu</td><td>—</td>
+        {% endif %}
+      </tr>
+    {% else %}<tr><td colspan="8" class="table-empty">Lớp chưa có trẻ trong niên khóa này.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% else %}
+<section class="auth-card wide-card"><p class="table-muted">Chọn niên khóa và lớp để xem danh sách trẻ và lập phiếu học phí cho cả lớp.</p></section>
+{% endif %}
+{% endblock %}

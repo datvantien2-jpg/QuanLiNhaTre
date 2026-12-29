@@ -6,14 +6,14 @@ app = Flask(__name__)
 
 app.secret_key = 'mam_xanh_secret_key'
 
-# Cấu hình kết nối MySQL
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:root@localhost/nhatredb?charset=utf8mb4'
+
+app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:root@localhost:3306/nhatredb?charset=utf8mb4'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = True
 
-# Khởi tạo SQLAlchemy
+
 db = SQLAlchemy(app=app)
 
-# Khởi tạo LoginManager
+
 login = LoginManager(app=app)
 
 login.login_view = 'login_view'

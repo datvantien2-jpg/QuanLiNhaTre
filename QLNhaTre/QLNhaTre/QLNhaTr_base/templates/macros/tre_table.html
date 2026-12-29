@@ -1,0 +1,41 @@
+{% macro render_tre_table(rows, empty_text='Chưa có dữ liệu trẻ.') %}
+<div class="data-table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>STT</th><th>Họ tên trẻ</th><th>Ngày sinh</th><th>Giới tính</th>
+        <th>Phụ huynh</th><th>SĐT liên hệ</th><th>Thao tác</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in rows %}
+      <tr>
+        <td>{{ item.stt or loop.index }}</td>
+        <td><strong>{{ item.ho_ten }}</strong></td>
+        <td>{{ item.ngay_sinh }}</td>
+        <td>{{ item.gioi_tinh }}</td>
+        <td>{{ item.ph_ho_ten or '—' }}</td>
+        <td>{{ item.ph_sdt or '—' }}</td>
+        <td class="table-actions">
+          {% if item.edit_url %}<a class="btn btn-outline btn-small" href="{{ item.edit_url }}">Sửa</a>{% endif %}
+          {% if item.action_url %}
+          <form method="post"
+      action="{{ item.action_url }}"
+      onsubmit="return confirm('Bạn có chắc chắn muốn xóa hồ sơ trẻ này không?');">
+
+    <button class="btn btn-outline btn-small btn-danger-outline"
+            type="submit">
+        {{ item.action_label or 'Xóa' }}
+    </button>
+
+</form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="table-empty">{{ empty_text }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}

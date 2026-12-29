@@ -1,0 +1,44 @@
+{% extends 'layout/base.html' %}
+{% from 'macros/tre_table.html' import render_tre_table %}
+{% block title %}Quản lí trẻ | Mầm Xanh{% endblock %}
+{% block content %}
+<div class="feature-page-head">
+  <a class="back-link" href="{{ url_for('index') }}">← Quay lại trang chủ</a>
+  <h1>Quản lí trẻ</h1>
+</div>
+<section class="auth-card wide-card">
+  <h2>Thêm trẻ mới</h2>
+  <form method="post" action="{{ url_for('them_tre') }}" class="auth-form">
+    <div class="form-grid">
+      <div><label for="ho_ten">Họ tên trẻ *</label><input id="ho_ten" name="ho_ten" required></div>
+      <div><label for="ngay_sinh">Ngày sinh *</label><input id="ngay_sinh" name="ngay_sinh" type="date" required></div>
+      <div><label for="gioi_tinh">Giới tính *</label><select id="gioi_tinh" name="gioi_tinh" required><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select></div>
+      <div><label for="dia_chi">Địa chỉ</label><input id="dia_chi" name="dia_chi"></div>
+    </div>
+    <h3>Phụ huynh đại diện *</h3>
+    <div class="form-grid">
+      <div><label for="ph1_ho_ten">Họ tên phụ huynh *</label><input id="ph1_ho_ten" name="ph1_ho_ten" required></div>
+      <div><label for="ph1_sdt">Số điện thoại *</label><input id="ph1_sdt" name="ph1_sdt" type="tel" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" title="Nhập đúng 10 chữ số" required></div>
+      <div><label for="ph1_email">Email</label><input id="ph1_email" name="ph1_email" type="email"></div>
+    </div>
+    <h3>Phụ huynh thứ hai (không bắt buộc)</h3>
+    <div class="form-grid">
+      <div><label for="ph2_ho_ten">Họ tên phụ huynh</label><input id="ph2_ho_ten" name="ph2_ho_ten"></div>
+      <div><label for="ph2_sdt">Số điện thoại</label><input id="ph2_sdt" name="ph2_sdt" type="tel" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" title="Nhập đúng 10 chữ số"></div>
+      <div><label for="ph2_email">Email</label><input id="ph2_email" name="ph2_email" type="email"></div>
+    </div>
+    <button class="btn btn-primary" type="submit">Thêm trẻ</button>
+  </form>
+</section>
+<section class="auth-card wide-card">
+  <div class="section-heading compact-heading">
+    <h2>Danh sách trẻ ({{ rows|length }})</h2>
+    <form method="get" action="{{ url_for('quan_li_tre') }}" class="search-row">
+      <input name="kw" value="{{ kw }}" placeholder="Tìm theo tên trẻ">
+      <button class="btn btn-primary btn-small" type="submit">Tìm</button>
+      {% if kw %}<a class="btn btn-outline btn-small" href="{{ url_for('quan_li_tre') }}">Bỏ lọc</a>{% endif %}
+    </form>
+  </div>
+  {{ render_tre_table(rows, 'Chưa có hồ sơ trẻ phù hợp.') }}
+</section>
+{% endblock %}

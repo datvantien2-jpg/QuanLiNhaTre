@@ -1,0 +1,180 @@
+{% extends 'layout/base.html' %}
+{% from 'macros/tre_table.html' import render_tre_table %}
+{% block title %}Lập danh sách lớp | Mầm Xanh{% endblock %}
+{% block content %}
+<div class="feature-page-head">
+    <a class="back-link" href="{{ url_for('index') }}">← Trang chủ</a>
+    <h1>Lập danh sách lớp</h1>
+</div>
+
+{% if not draft.ten_lop %}
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start;">
+    
+    <section class="auth-card" style="width: 100%; max-width: 100%; padding: 18px 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+            <h2 style="margin: 0; font-size: 18px;">Các lớp niên khóa {{ selected_nk.ten_nien_khoa if selected_nk else "chưa chọn" }}</h2>
+            <form method="get" action="{{ url_for('lap_danh_sach_lop') }}" style="display: flex; gap: 6px; align-items: center;">
+    <select name="nien_khoa_id" onchange="this.form.submit()"
+            style="padding: 7px 10px; border-radius: 8px; border: 1px solid #dce8ee; font: 600 13px 'Roboto', sans-serif; color: var(--ink); background: #fff;">
+        {% for nk in ds_nien_khoa %}
+            <option value="{{ nk.id }}" {% if selected_nk and nk.id == selected_nk.id %}selected{% endif %}>
+                {{ nk.ten_nien_khoa }}
+            </option>
+        {% else %}
+            <option value="">Chưa có niên khóa</option>
+        {% endfor %}
+    </select>
+</form>
+        </div>
+        {% if ds_lop %}
+        <div style="display: grid; gap: 10px;">
+            {% for lop in ds_lop %}
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfdff;">
+                <div>
+                    <strong style="font-size: 15px;">{{ lop.ten_lop }}</strong>
+                    <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">
+                        Sĩ số: {{ lop.si_so }} / {{ lop.si_so_toi_da }} trẻ
+                    </div>
+                </div>
+                <a class="btn btn-outline btn-small"
+                    href="{{ url_for('chon_sua_lop', lop_id=lop.id, nien_khoa_id=selected_nk.id) }}">
+                        Chỉnh sửa
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="color: var(--muted); font-size: 13px; margin: 0;">
+            Chưa có lớp học nào trong niên khóa {{ selected_nk.ten_nien_khoa if selected_nk else "đã chọn" }}.
+        </p>
+        {% endif %}
+    </section>
+
+    
+    <section class="auth-card" style="width: 100%; max-width: 100%; padding: 18px 20px;">
+        <h2 style="margin-top: 0; font-size: 18px;">Lập danh sách lớp mới</h2>
+        <form method="post" action="{{ url_for('tao_ten_lop') }}" class="auth-form">
+            <label for="ten_lop">Tên lớp *</label>
+                <input id="ten_lop" name="ten_lop" type="text" placeholder="VD: Lớp Mầm 1" required>
+                <label for="nien_khoa_id">Niên khóa *</label>
+                <select id="nien_khoa_id" name="nien_khoa_id" required
+                style="width: 100%; padding: 12px 13px; border-radius: 10px; border: 1px solid #dce8ee; font: 600 14px 'Roboto', sans-serif; color: var(--ink); background: #fff;">
+    {% for nk in ds_nien_khoa %}
+        <option value="{{ nk.id }}" {% if selected_nk and nk.id == selected_nk.id %}selected{% endif %}>
+            {{ nk.ten_nien_khoa }}
+        </option>
+    {% endfor %}
+</select>
+            <button class="btn btn-primary btn-full" type="submit">Tạo lớp mới →</button>
+        </form>
+    </section>
+</div>
+
+{% else %}
+
+
+<section class="auth-card" style="width: 100%; max-width: 100%; margin-bottom: 14px; padding: 16px 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <strong style="font-size: 17px;">
+                {{ 'Chỉnh sửa lớp:' if draft.editing_lop_id else 'Lớp:' }} {{ draft.ten_lop }}
+            </strong>
+            <span style="color: var(--muted); margin-left: 10px;">Niên khóa: {{ draft.ten_nien_khoa }}</span>
+            <span class="section-pill" style="margin-left: 10px;">
+                Sĩ số: {{ draft.ds_tre|length }} / {{ qd.si_so_toi_da }}
+            </span>
+        </div>
+        <form method="post" action="{{ url_for('huy_lap_lop') }}"
+              onsubmit="return confirm('Quay lại danh sách lớp? Các thay đổi chưa lưu sẽ bị hủy.');">
+            <button class="btn btn-outline btn-small" type="submit">Quay lại / Hủy</button>
+        </form>
+    </div>
+</section>
+
+
+<section class="auth-card" style="width: 100%; max-width: 100%; margin-bottom: 14px; padding: 20px 24px;">
+    <h2 style="margin-top: 0;">Thêm trẻ vào lớp</h2>
+    {% if draft.ds_tre|length >= qd.si_so_toi_da %}
+        <div class="flash flash-error">
+            Lớp đã đầy ({{ qd.si_so_toi_da }}/{{ qd.si_so_toi_da }} trẻ). Hãy xóa bớt trẻ hoặc xác nhận lưu danh sách lớp.
+        </div>
+    {% else %}
+    <form method="post" action="{{ url_for('lop_them_tre_tam') }}" class="auth-form">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
+            <div>
+                <label for="ho_ten">Tên trẻ *</label>
+                <input id="ho_ten" name="ho_ten" type="text" placeholder="Nhập họ tên bé" required>
+            </div>
+            <div>
+                <label for="ngay_sinh">Ngày sinh</label>
+                <input id="ngay_sinh" name="ngay_sinh" type="date" required>
+            </div>
+            <div>
+                <label for="gioi_tinh">Giới tính *</label>
+                <select id="gioi_tinh" name="gioi_tinh" required
+                        style="width: 100%; padding: 12px 13px; border-radius: 10px; border: 1px solid #dce8ee; font: 600 14px 'Roboto', sans-serif;">
+                    <option value="Nam">Nam</option>
+                    <option value="Nữ">Nữ</option>
+                </select>
+            </div>
+            <div>
+                <label for="ph_ho_ten">Tên phụ huynh *</label>
+                <input id="ph_ho_ten" name="ph_ho_ten" type="text" placeholder="Nhập tên phụ huynh" required>
+            </div>
+            <div>
+                <label for="ph_sdt">SĐT liên hệ *</label>
+                <input id="ph_sdt" name="ph_sdt" type="tel" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" placeholder="VD: 0901234567" required>
+            </div>
+        </div>
+        <div>
+            <button class="btn btn-primary btn-small" type="submit" style="margin-top: 10px;">+ Thêm vào danh sách</button>
+        </div>
+    </form>
+    {% endif %}
+</section>
+
+{% if dup_tre and pending_tre %}
+<section id="canh-bao-tre-trung" class="auth-card" style="width: 100%; max-width: 100%; margin-bottom: 14px; border-color: #f4a65f;">
+    <div class="flash flash-error" style="margin-bottom: 12px;">
+        <strong>Cảnh báo:</strong> Hồ sơ trẻ <strong>{{ pending_tre.ho_ten }}</strong> (sinh ngày {{ pending_tre.ngay_sinh_vn or pending_tre.ngay_sinh }}) đã tồn tại trên hệ thống. Vui lòng chọn:
+    </div>
+    <form method="post" action="{{ url_for('chon_tre_trung_cho_lop') }}" class="auth-form">
+        <input type="hidden" name="ho_ten" value="{{ pending_tre.ho_ten }}">
+        <input type="hidden" name="ngay_sinh" value="{{ pending_tre.ngay_sinh }}">
+        <input type="hidden" name="gioi_tinh" value="{{ pending_tre.gioi_tinh }}">
+        <input type="hidden" name="ph_ho_ten" value="{{ pending_tre.ph_ho_ten }}">
+        <input type="hidden" name="ph_sdt" value="{{ pending_tre.ph_sdt }}">
+
+        {% for t in dup_tre %}
+        <label style="display: flex; align-items: center; gap: 8px; font-weight: 700;">
+            <input type="radio" name="tre_choice" value="existing:{{ t.id }}" {% if loop.first %}checked{% endif %} style="width: auto;">
+Hồ sơ phù hợp {{ loop.index }}: {{ t.ho_ten }} ({{ t.ngay_sinh_vn }}, {{ t.gioi_tinh }}){% if t.dia_chi %} — {{ t.dia_chi }}{% endif %}
+        </label>
+        {% endfor %}
+        <label style="display: flex; align-items: center; gap: 8px; font-weight: 700;">
+            <input type="radio" name="tre_choice" value="new" style="width: auto;">
+            Tạo hồ sơ trẻ mới với tên "{{ pending_tre.ho_ten }}"
+        </label>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <button class="btn btn-primary btn-small" type="submit">Xác nhận</button>
+            <button class="btn btn-secondary btn-small" type="button" onclick="document.getElementById('canh-bao-tre-trung').style.display='none'">Hủy</button>
+        </div>
+    </form>
+</section>
+{% endif %}
+
+<section class="auth-card wide-card">
+    <div class="section-heading compact-heading">
+        <h2>Danh sách lớp ({{ draft.ds_tre|length }} trẻ)</h2>
+        <form method="post" action="{{ url_for('luu_danh_sach_lop') }}">
+            <button class="btn btn-primary" type="submit">
+                {{ 'Lưu thay đổi' if draft.editing_lop_id else 'Xác nhận lập danh sách lớp' }}
+            </button>
+        </form>
+    </div>
+    {{ render_tre_table(draft_rows, 'Chưa có trẻ trong danh sách. Sĩ số hợp lệ: từ ' ~ qd.si_so_toi_thieu ~ ' đến ' ~ qd.si_so_toi_da ~ ' trẻ.') }}
+</section>
+{% endif %}
+{% endblock %}

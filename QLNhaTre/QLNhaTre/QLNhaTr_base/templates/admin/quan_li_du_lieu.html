@@ -1,0 +1,45 @@
+{% extends 'layout/base.html' %}
+{% block title %}Quản lí dữ liệu | Quản trị viên{% endblock %}
+{% block header %}{% include 'admin/admin_header.html' %}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+<div class="admin-wrap">
+  <a class="admin-back" href="{{ url_for('admin.dashboard') }}">← Bảng điều khiển</a>
+  <div class="admin-heading centered-admin-heading"><div><span class="admin-kicker">CƠ SỞ DỮ LIỆU</span><h1>Quản lí dữ liệu</h1></div></div>
+  <section class="admin-panel">
+    <h2>Niên khóa</h2>
+    <form method="post" action="{{ url_for('admin.luu_nien_khoa') }}" class="filter-panel">
+      <input type="hidden" name="id" id="nk_id">
+      <label>Tên niên khóa<input name="ten_nien_khoa" id="nk_ten" placeholder="VD: 2026-2027" required></label>
+      <label>Năm bắt đầu<input type="number" name="nam_bat_dau" id="nk_bd" placeholder="2026"></label>
+      <label>Năm kết thúc<input type="number" name="nam_ket_thuc" id="nk_kt" placeholder="2027"></label>
+      <button class="admin-action primary" type="submit">Lưu niên khóa</button>
+      <button class="admin-action" type="button" onclick="resetNK()">Làm mới</button>
+    </form>
+    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>STT</th><th>Niên khóa</th><th>Năm bắt đầu</th><th>Năm kết thúc</th><th>Thao tác</th></tr></thead><tbody>
+      {% for nk in ds_nien_khoa %}<tr><td>{{ loop.index }}</td><td>{{ nk.ten_nien_khoa }}</td><td>{{ nk.nam_bat_dau or '—' }}</td><td>{{ nk.nam_ket_thuc or '—' }}</td><td class="table-actions"><button class="admin-action" type="button" onclick="editNK('{{ nk.id }}','{{ nk.ten_nien_khoa }}','{{ nk.nam_bat_dau or '' }}','{{ nk.nam_ket_thuc or '' }}')">Sửa</button><form method="post" action="{{ url_for('admin.xoa_nien_khoa', nk_id=nk.id) }}" onsubmit="return confirm('Xóa niên khóa này?')"><button class="admin-action danger-action">Xóa</button></form></td></tr>
+      {% else %}<tr><td colspan="5" class="empty-note">Chưa có niên khóa.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <section class="admin-panel">
+    <h2>Lớp học theo niên khóa</h2>
+    <form method="post" action="{{ url_for('admin.luu_lop') }}" class="filter-panel">
+      <input type="hidden" name="id" id="lop_nien_khoa_id">
+      <label>Tên lớp<input name="ten_lop" id="lop_ten" placeholder="VD: Lớp Mầm 1" required></label>
+      <label>Niên khóa<select name="nien_khoa_id" id="lop_nien_khoa" required><option value="">Chọn niên khóa</option>{% for nk in ds_nien_khoa %}<option value="{{ nk.id }}">{{ nk.ten_nien_khoa }}</option>{% endfor %}</select></label>
+      <button class="admin-action primary" type="submit">Lưu lớp</button>
+      <button class="admin-action" type="button" onclick="resetLop()">Làm mới</button>
+    </form>
+    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>STT</th><th>Tên lớp</th><th>Niên khóa</th><th>Thao tác</th></tr></thead><tbody>
+      {% for item in ds_lop %}<tr><td>{{ loop.index }}</td><td>{{ item.lop.ten_lop }}</td><td>{{ item.nien_khoa.ten_nien_khoa }}</td><td class="table-actions"><button class="admin-action" type="button" onclick="editLop('{{ item.id }}','{{ item.lop.ten_lop|e }}','{{ item.nien_khoa_id }}')">Sửa</button><form method="post" action="{{ url_for('admin.xoa_lop', lop_id=item.id) }}" onsubmit="return confirm('Gỡ lớp khỏi niên khóa này?')"><button class="admin-action danger-action">Xóa</button></form></td></tr>
+      {% else %}<tr><td colspan="4" class="empty-note">Chưa có lớp được gắn với niên khóa.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+</div>
+<script>
+function editNK(id,ten,bd,kt){document.getElementById('nk_id').value=id;document.getElementById('nk_ten').value=ten;document.getElementById('nk_bd').value=bd;document.getElementById('nk_kt').value=kt;document.getElementById('nk_ten').focus();}
+function resetNK(){['nk_id','nk_ten','nk_bd','nk_kt'].forEach(id=>document.getElementById(id).value='');}
+function editLop(id,ten,nk){document.getElementById('lop_nien_khoa_id').value=id;document.getElementById('lop_ten').value=ten;document.getElementById('lop_nien_khoa').value=nk;document.getElementById('lop_ten').focus();}
+function resetLop(){document.getElementById('lop_nien_khoa_id').value='';document.getElementById('lop_ten').value='';document.getElementById('lop_nien_khoa').value='';}
+</script>
+{% endblock %}

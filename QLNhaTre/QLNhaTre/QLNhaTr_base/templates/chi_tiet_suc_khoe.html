@@ -1,0 +1,85 @@
+{% extends 'layout/base.html' %}
+{% block title %}Chi tiết phiếu sức khỏe{% endblock %}
+{% block content %}
+<div class="feature-page-head">
+    <a class="back-link" href="{{ url_for('lich_su_suc_khoe') }}">
+        ← Lịch sử khám
+    </a>
+    <h1>Phiếu sức khỏe lớp {{ phieu.lop.ten_lop }}</h1>
+</div>
+
+<section class="auth-card health-detail-card">
+    <p>
+        <strong>Ngày khám:</strong>
+        {{ phieu.ngay_kham.strftime('%d/%m/%Y') }}
+    </p>
+    <p>
+        <strong>Người khám:</strong>
+        {{ phieu.nguoi_kham.full_name }}
+    </p>
+    <p>
+        <strong>Niên khóa:</strong>
+        {{ phieu.nien_khoa.ten_nien_khoa }}
+    </p>
+
+    <div class="data-table-wrap health-detail-table">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Họ tên trẻ</th>
+                    <th>Cân nặng (kg)</th>
+                    <th>Nhiệt độ (°C)</th>
+                    <th>Ghi chú</th>
+                    <th>Trạng thái xử lý</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ct in phieu.chi_tiet %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ ct.tre.ho_ten }}</td>
+                    <td>{{ ct.can_nang if ct.can_nang is not none else '—' }}</td>
+                    <td>
+                        {{ ct.nhiet_do ~ '°C' if ct.nhiet_do is not none else '—' }}
+
+                        {% if ct.nhiet_do is not none and ct.nhiet_do > 37.5 %}
+                        <p style="color:red">⚠ Trẻ bị sốt</p>
+
+                        {% for link in ct.tre.phu_huynh %}
+                        {% if link.la_nguoi_dai_dien %}
+                        <p>
+                            Phụ huynh:
+                            {{ link.phu_huynh.ho_ten }}
+                        </p>
+                        <p>
+                            SĐT:
+                            {{ link.phu_huynh.so_dien_thoai }}
+                        </p>
+                        {% endif %}
+                        {% endfor %}
+                        {% endif %}
+                    </td>
+                    <td>{{ ct.ghi_chu or '' }}</td>
+                    <td>
+                        {% if ct.nhiet_do is not none and ct.nhiet_do > 37.5 %}
+                            {% if ct.trang_thai_xu_ly %}
+                            <span style="color:green">Đã xử lý</span>
+                            {% else %}
+                            <span style="color:red">Chưa xử lý</span>
+                            {% endif %}
+                        {% else %}
+                            --
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a class="btn btn-outline" href="{{ url_for('lich_su_suc_khoe') }}">
+        Quay lại lịch sử khám
+    </a>
+</section>
+{% endblock %}

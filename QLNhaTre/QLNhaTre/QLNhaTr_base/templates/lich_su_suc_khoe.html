@@ -1,0 +1,104 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Lịch sử sức khỏe{% endblock %}
+
+{% block content %}
+    <div class="feature-page-head">
+        <a class="back-link" href="{{ url_for('kham_suc_khoe', nk_id=nk_id or '', lop_id=lop_id or '') }}">← Quay lại khám sức khỏe</a>
+        <h1>Lịch sử khám sức khỏe</h1>
+    </div>
+
+    <section class="feature-card" style="padding:24px;margin-bottom:20px">
+        <div class="section-heading">
+            <h2>Bộ lọc tìm kiếm</h2>
+        </div>
+
+        <form method="get" class="auth-form">
+            <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">
+                <div style="flex:1;min-width:200px">
+                    <label>Niên khóa</label>
+                    <select name="nk_id"
+                            onchange="this.form.lop_id.value='';this.form.submit()">
+                        <option value="">Tất cả niên khóa</option>
+
+                        {% for nk in ds_nk %}
+                        <option value="{{ nk.id }}"
+                            {{ 'selected' if nk_id == nk.id }}>
+                            {{ nk.ten_nien_khoa }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div style="flex:1;min-width:200px">
+                    <label>Lớp học</label>
+                    <select name="lop_id">
+                        <option value="">Tất cả lớp học</option>
+
+                        {% for lop in ds_lop %}
+                        <option value="{{ lop.id }}"
+                            {{ 'selected' if lop_id == lop.id }}>
+                            {{ lop.ten_lop }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" type="submit">
+                    Tìm kiếm
+                </button>
+
+                <a class="btn btn-outline"
+                   href="{{ url_for('lich_su_suc_khoe') }}">
+                    Xóa bộ lọc
+                </a>
+            </div>
+        </form>
+    </section>
+
+    <section class="feature-card" style="padding:24px">
+        <div class="section-heading">
+            <h2>Danh sách phiếu sức khỏe</h2>
+            <span class="section-pill">{{ ds|length }} phiếu</span>
+        </div>
+
+        {% if ds %}
+        <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Ngày khám</th>
+                        <th>Niên khóa</th>
+                        <th>Lớp học</th>
+                        <th>Người khám</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for p in ds %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ p.ngay_kham.strftime('%d/%m/%Y') }}</td>
+                        <td>{{ p.nien_khoa.ten_nien_khoa }}</td>
+                        <td>{{ p.lop.ten_lop }}</td>
+                        <td>{{ p.nguoi_kham.full_name }}</td>
+                        <td>
+                            <a class="btn btn-outline btn-small"
+                               href="{{ url_for('chi_tiet_suc_khoe', phieu_id=p.id) }}">
+                                Xem chi tiết
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align:center;padding:35px 0">
+            <p>Chưa có phiếu khám sức khỏe phù hợp.</p>
+        </div>
+        {% endif %}
+    </section>
+{% endblock %}
